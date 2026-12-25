@@ -1,0 +1,22 @@
+{
+  "name": "orbit-toolbox",
+  "version": "1.0.0",
+  "description": "An installable, local-first toolbox with 10 utilities for PDFs, files, passwords, expenses, weather and more. Built with TypeScript and browser APIs.",
+  "scripts": {
+    "test": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck main.ts",
+    "build": "node prepare.cjs && esbuild main.ts --bundle --format=esm --splitting --outdir=dist --minify && node cache.cjs"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "lucide": "^1.96.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}

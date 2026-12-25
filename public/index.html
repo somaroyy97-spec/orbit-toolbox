@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Orbit — Personal Toolbox</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fb4318" />
+    <link rel="icon" href="orbit-32.png" />
+    <link rel="apple-touch-icon" href="orbit-180.png" />
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <div id="launch" role="region" aria-label="Orbit intro">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.08 0 0 1 0"/></filter></defs></svg>
+      <div class="signature" aria-hidden="true">
+        <img src="orbit-512.png" alt="" fetchpriority="high" />
+        <div class="word"><span>Orbit</span></div>
+      </div>
+      <button id="skip">Skip intro ›</button>
+    </div>
+    <header>
+      <nav>
+        <a href="./"><img src="orbit-192.png" alt="" />Orbit</a>
+        <div id="tabs">
+          <button id="all">All tools</button><button id="fav">Favorites</button>
+        </div>
+        <button id="theme" aria-label="Toggle theme"></button
+        ><button id="install">Install app</button>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <canvas></canvas>
+        <div class="intro">
+          <h1>Your toolbox<span>.</span></h1>
+          <p>Ten everyday tools, one workspace.</p>
+          <label id="search"
+            ><input
+              type="search"
+              placeholder="Search tools..."
+              aria-label="Search tools"
+            /><kbd>/</kbd></label
+          >
+        </div>
+      </section>
+      <div id="categories"></div>
+      <div id="cards"></div>
+      <footer>
+        <button id="replay">Replay intro</button> <span id="network"></span>
+      </footer>
+    </main>
+    <dialog>
+      <div id="head"></div>
+      <div id="body"></div>
+      <div role="status" id="msg"></div>
+    </dialog>
+  </body>
+</html>
