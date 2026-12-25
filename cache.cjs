@@ -1,6 +1,16 @@
 const fs = require("fs"),
   crypto = require("crypto");
-const files = fs.readdirSync("dist").filter((x) => x !== "sw.js");
+const files = fs
+  .readdirSync("dist")
+  .filter(
+    (x) =>
+      x !== "sw.js" &&
+      !x.startsWith("soffice") &&
+      x !== "office-worker.js" &&
+      !x.startsWith("media-") &&
+      !x.startsWith("face_detection") &&
+      !x.startsWith("selfie_segmentation"),
+  );
 const hash = crypto.createHash("sha256");
 for (const f of files) hash.update(fs.readFileSync("dist/" + f));
 fs.writeFileSync(

@@ -12,13 +12,20 @@
     <script type="module" src="main.js"></script>
   </head>
   <body>
-    <div id="launch" role="region" aria-label="Orbit intro">
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.08 0 0 1 0"/></filter></defs></svg>
+    <div id="launch" hidden role="region" aria-label="Orbit intro">
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <defs>
+          <filter id="ink" color-interpolation-filters="sRGB">
+            <feColorMatrix
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.08 0 0 1 0"
+            />
+          </filter>
+        </defs>
+      </svg>
       <div class="signature" aria-hidden="true">
         <img src="orbit-512.png" alt="" fetchpriority="high" />
         <div class="word"><span>Orbit</span></div>
       </div>
-      <button id="skip">Skip intro ›</button>
     </div>
     <header>
       <nav>
@@ -35,7 +42,7 @@
         <canvas></canvas>
         <div class="intro">
           <h1>Your toolbox<span>.</span></h1>
-          <p>Ten everyday tools, one workspace.</p>
+          <p><span id="count"></span> tools in one workspace.</p>
           <label id="search"
             ><input
               type="search"
@@ -46,11 +53,13 @@
         </div>
       </section>
       <div id="categories"></div>
+      <div id="groups"></div>
       <div id="cards"></div>
       <footer>
-        <button id="replay">Replay intro</button> <span id="network"></span>
+        <span>Orbit · Personal Toolbox</span> <span id="network"></span>
       </footer>
     </main>
+    <aside hidden id="ring" role="alert"></aside>
     <dialog>
       <div id="head"></div>
       <div id="body"></div>

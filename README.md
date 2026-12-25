@@ -2,49 +2,61 @@
 
 [Open Orbit](https://orbit-toolbox-eight.vercel.app) · [Mobile preview](docs/mobile.png) · [Run locally](#run-locally)
 
-Orbit brings ten everyday utilities into one installable web app. Organize a folder, extract pages from a PDF, or compare a résumé with a job description without uploading your documents. Search with `/` and star the tools you use most.
+**65 tools in one installable workspace.** Merge PDFs, resize images, calculate loan payments, or set a timer from the same dashboard. Press `/` to search, select a category to see its full collection, and star frequent tools for quick access.
 
-![Orbit desktop dashboard showing search, category filters and the first six utilities](docs/desktop.png)
+![Orbit desktop workspace with grouped PDF and image tools](docs/desktop.png)
 
 <details>
-<summary>View the mobile layout</summary>
+<summary>Mobile dashboard and scientific calculator</summary>
 
-<img src="docs/mobile.png" width="320" alt="Orbit dashboard with mobile navigation, search and stacked tool cards">
-
+<img src="docs/mobile.png" width="310" alt="Orbit mobile dashboard"> <img src="docs/scientific.png" width="310" alt="Scientific calculator with degree and radian modes">
 </details>
 
-## Tools
+## Tool library
 
-| Category | Tool | What it does |
-| --- | --- | --- |
-| Security | PassForge | Generates 12–64 character passwords with the browser’s cryptographic random number generator. |
-| Files | File Organizer | Groups copies by type in a ZIP and flags duplicates using SHA-256. Originals stay untouched. |
-| Files | PDF Toolkit | Merges PDFs or exports selected pages in the order you specify. |
-| Productivity | Expense Tracker | Records expenses in Indian rupees and calculates a running total. |
-| Web | Weather | Looks up a city and displays current conditions and a five-day forecast from Open-Meteo. |
-| Web | YouTube Insights | Retrieves a public video’s title, channel and thumbnail through YouTube oEmbed. |
-| Web | Site Monitor | Checks HTTPS reachability every minute while the tool is open. HTTP error responses can still count as reachable. |
-| Smart tools | Résumé Match | Compares job description keywords against a résumé and lists matches and gaps. |
-| Smart tools | Gesture Control | Uses camera motion on either side of the frame to navigate text slides. |
-| Smart tools | Document Q&A | Ranks passages from a text file, selectable-text PDF or pasted content by keyword overlap. |
+| Collection | Count | Capabilities |
+| --- | ---: | --- |
+| PDF | 31 | Combine, split, reorder, rotate, crop, compare, compress, repair, archive, OCR, Office conversion, photos, HTML, scans, editing, signatures, security, forms, summaries, translation and Markdown |
+| Images | 13 | Compression, upscaling, background removal, memes, filters, resize, crop, rotation, JPEG and WebP conversion, HTML capture, watermarks and face blur |
+| Calculators | 3 | Everyday arithmetic, scientific expressions and ten business calculations including GST, EMI, interest, ROI, margins and break-even |
+| Clock | 4 | World time, daily alarms, countdown timer and stopwatch with laps |
+| Media | 4 | Official social export options, direct file downloads, local MP3 and MP4 conversion |
+| Original tools | 10 | PassForge, File Organizer, Expense Tracker, Weather, YouTube Insights, PDF Toolkit, Site Monitor, Résumé Match, Gesture Control and Document Q&A |
 
-## Install and use offline
+## Install
 
-Open the [live app](https://orbit-toolbox-eight.vercel.app) while connected and let the first load finish. Select **Install app** in a supported browser. On iOS, open Safari and choose **Share → Add to Home Screen**.
+Open the [web app](https://orbit-toolbox-eight.vercel.app) and choose **Install app** in a compatible browser. On iPhone or iPad, use **Safari → Share → Add to Home Screen**. Dismissing the web prompt snoozes it for seven days.
 
-The service worker caches the application and its local assets. Weather, YouTube Insights and Site Monitor require a network connection. Browser permissions, background throttling and cross-origin restrictions can affect live checks.
+The intro runs on the first standalone launch in a browser profile, unless reduced motion is enabled. It stays off in the website and on later launches. Clearing app data resets this preference.
 
-## Privacy and limits
+## Try it
 
-- File operations run in the browser with a 50 MB limit per selection. Scanned PDFs require OCR before text analysis.
-- Résumé Match and Document Q&A use local keyword matching. Coverage scores measure shared words only.
-- Favorites, expenses and theme preferences stay in local storage. Clearing site data removes them. Optional password history lasts until the tool closes. Clipboard contents are managed separately by the device.
-- Gesture Control requires camera permission. Frames are processed locally. Background movement can trigger a slide change.
-- Online tools send the city, video link or site request to the corresponding service.
+- **PDF → Organize PDF** — add several documents, move files up or down, then enter a sequence such as `3,1,5-7`. Only selected pages appear in the output.
+- **Images → Blur face** — check the automatic selections, drag over missed faces and preview the result before downloading.
+- **Calculators → Scientific calculator** — enter `sin(30)+2^3` in degree mode. The expected result is **8.5**.
+- **Clock → Timer** — set hours, minutes and seconds. Keep Orbit open and the device awake for timely sound alerts.
+
+## Processing and privacy
+
+Ordinary file operations run in the browser. No Orbit account or application database is required. Local file selections are limited to 50 MB per operation. High-resolution files and long documents may still exceed device memory.
+
+- **Storage** — favorites, theme, expenses and time settings stay in browser storage. Clearing site data removes them. Optional password history lasts only until you close PassForge.
+- **Offline** — the service worker caches the application and core tools. Full Office conversion, vision models and media conversion load additional assets on demand. The Office engine alone downloads approximately 78 MB.
+- **Network services** — weather queries use Open-Meteo, video metadata uses YouTube oEmbed, and Site Monitor contacts the supplied address. Any HTTP response can count as reachable. Browser permissions and cross-origin restrictions apply.
+- **Live sharing** — optional scan and signature invitations use PeerJS signaling and WebRTC. Keep both tabs open, share the link privately and compare the displayed code. Networks can block pairing. Transfers are limited to 15 MB. Visual signatures have no identity verification or signing audit trail.
+
+## Conversion limits
+
+- PDF-to-Office outputs prioritize editable text. Table detection and layout reconstruction are approximate. For scanned pages, run **OCR PDF** first. OCR currently uses English.
+- Office-to-PDF offers lightweight text extraction for DOCX, PPTX and XLSX. The optional LibreOffice engine supports older formats and fuller layouts. It requires cross-origin isolation and may time out, especially with presentations.
+- PDF editing, signing, watermarking and redaction flatten pages. Cropping hides content. Check exported redactions before sharing. Archival output is a PDF/A-2b candidate and needs independent conformance verification. Unlock requires the current password.
+- AI summaries use the browser model where available, with a local sentence-ranking fallback. Translation requires a working browser Translator model and language pair. Translated PDF overlays work best on simple horizontal text.
+- HTML tools render a restricted set of pasted tags. For URLs, use browser print or a user-approved tab capture. Social tools open platform export options. Direct downloads require an authorized MP3 or MP4 file URL that allows browser access. There is no social-page stream extraction.
+- Gesture Control uses frame differences, so background movement can trigger it. Automatic face detection can miss faces. Review results manually.
 
 ## Run locally
 
-Use Node.js 24 with npm. Python 3 provides a convenient static server for the compiled app.
+Use Node.js 24 and npm. The included local server requires Python 3.
 
 ```sh
 git clone https://github.com/somaroyy97-spec/orbit-toolbox.git
@@ -52,30 +64,26 @@ cd orbit-toolbox
 npm ci
 npm test
 npm run build
-python -m http.server 8080 --directory dist --bind 127.0.0.1
+python serve.py
 ```
 
-Open [localhost:8080](http://localhost:8080). On Windows, use `py` if `python` is unavailable. No API keys or database are required. Rebuild after changing the source. If an older service worker is active, refresh after it updates.
+Open [localhost:8080](http://localhost:8080). On Windows, use `py serve.py` if needed. Rebuild after editing the sources. The local server supplies the isolation headers used by the Office engine.
 
-## Engineering notes
+## Architecture
 
-| File | Responsibility |
+| Source | Responsibility |
 | --- | --- |
-| `main.ts` | Dashboard, filtering, favorites, theme and PWA installation |
-| `tools.ts` | Utility logic, file processing, permissions and network requests |
-| `launch.ts` | Skippable intro, replay and reduced-motion handling |
-| `public/` | HTML, CSS, app icons and web manifest |
-| `prepare.cjs` | Copies assets, Manrope font and PDF.js worker into a clean build directory |
-| `cache.cjs` | Generates the service worker with a cache version derived from build contents |
+| `main.ts`, `catalog.ts`, `launch.ts` | Dashboard, category filters, saved tools, app installation and first launch |
+| `workspace.ts`, `tools.ts` | Shared file queue, downloads, dialog cleanup and original utilities |
+| `pdf.ts`, `pages.ts`, `edit.ts`, `read.ts`, `archive.ts`, `office.ts` | PDF rendering, transformations, editing, extraction, archival and Office conversion |
+| `image.ts`, `vision.ts`, `media.ts`, `web.ts` | Canvas operations, MediaPipe, FFmpeg, HTML rendering and capture |
+| `pair.ts`, `time.ts`, `calculate.ts` | Device pairing, clocks and expression parsing |
+| `prepare.cjs`, `cache.cjs`, `public/` | Local assets, WebAssembly, service worker generation, styles and PWA manifest |
 
-TypeScript and esbuild produce a static site. Lucide supplies the interface icons, pdf-lib edits PDFs, PDF.js extracts text, and fflate writes ZIP archives.
+## Verification and deployment
 
-### Verification
+`npm test` checks TypeScript, calculator behavior and catalog counts. For browser smoke testing, verify offline reload, a three-page PDF split, an image export, a short countdown and the standalone-only launch behavior.
 
-`npm test` runs the TypeScript checker. For a browser smoke test, load the dashboard, filter by **Files**, star a tool and reload. Confirm the favorite remains. Switch the browser offline, reload again and generate a password with PassForge.
-
-### Deployment
-
-Import the repository into Vercel with the project root set to the repository root. The included `vercel.json` runs `npm ci` and `npm run build`, then serves `dist/`. Other static hosts should serve the build at the domain root over HTTPS.
+Vercel uses `vercel.json` to install dependencies, build with esbuild and serve `dist/`. Other hosts should serve the build at the domain root over HTTPS and mirror the response headers in that file.
 
 Built by [Soma Roy](https://github.com/somaroyy97-spec).

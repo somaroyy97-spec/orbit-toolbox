@@ -1,22 +1,41 @@
 {
   "name": "orbit-toolbox",
-  "version": "1.0.0",
-  "description": "An installable, local-first toolbox with 10 utilities for PDFs, files, passwords, expenses, weather and more. Built with TypeScript and browser APIs.",
+  "version": "2.0.0",
+  "description": "65 browser tools for PDFs, images, calculations, time, media and everyday tasks. An installable TypeScript PWA.",
   "scripts": {
-    "test": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck main.ts",
+    "test": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck main.ts && node tests.cjs",
     "build": "node prepare.cjs && esbuild main.ts --bundle --format=esm --splitting --outdir=dist --minify && node cache.cjs"
   },
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
+    "@ffmpeg/core": "^0.13.0",
+    "@ffmpeg/ffmpeg": "^0.13.0",
     "@fontsource-variable/manrope": "^6.0.0",
+    "@jspawn/qpdf-wasm": "^0.0.2",
+    "@matbee/libreoffice-converter": "^2.7.2",
+    "@mediapipe/face_detection": "^0.4.1646425229",
+    "@mediapipe/selfie_segmentation": "^0.1.1675465747",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "docx": "^9.21.0",
+    "dompurify": "^3.5.2",
     "esbuild": "^0.28.2",
+    "exceljs": "^4.4.0",
     "fflate": "^0.8.4",
+    "html2canvas": "^1.4.1",
     "lucide": "^1.96.0",
+    "mammoth": "^1.13.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
+    "peerjs": "^1.5.5",
+    "pptxgenjs": "^4.0.1",
     "prettier": "^3.10.3",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^7.0.0",
     "typescript": "^7.1.2"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6"
+  }
 }

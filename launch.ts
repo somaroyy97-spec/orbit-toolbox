@@ -1,7 +1,5 @@
 export function launch() {
   const splash = document.getElementById("launch")!;
-  const replay = document.getElementById("replay")!;
-  const skip = document.getElementById("skip")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const rest = document.querySelectorAll<HTMLElement>("header,main");
   let timeout = 0;
@@ -23,22 +21,15 @@ export function launch() {
     splash.classList.add("playing");
     timeout = window.setTimeout(finish, 2320);
   }
-  skip.onclick = finish;
-  replay.onclick = play;
-  function preference() {
-    replay.hidden = reduced.matches;
-    if (reduced.matches) finish();
+  const installed =
+    matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone;
+  if (!installed || reduced.matches) return;
+  try {
+    if (localStorage.getItem("orbit.intro.seen")) return;
+    localStorage.setItem("orbit.intro.seen", "1");
+    play();
+  } catch {
+    finish();
   }
-  reduced.addEventListener("change", preference);
-  window.addEventListener("keydown", (e) => {
-    if (
-      !splash.hidden &&
-      (e.key === "Escape" || e.key === "Enter" || e.key === " ")
-    ) {
-      e.preventDefault();
-      finish();
-    }
-  });
-  preference();
-  play();
 }

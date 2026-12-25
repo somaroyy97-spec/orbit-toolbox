@@ -1,3 +1,8 @@
+import { extra, group as sections } from "./catalog";
+import { Clock, Calculator, Images, FileStack } from "lucide";
+import { timeTool } from "./time";
+import { calculate } from "./calculate";
+import { workspace } from "./workspace";
 import { launch } from "./launch";
 import {
   createElement,
@@ -42,8 +47,25 @@ const categories = [
   "Productivity",
   "Web",
   "Smart tools",
+  "PDF",
+  "Images",
+  "Calculators",
+  "Clock",
+  "Media",
 ];
-const shapes = [LayoutGrid, ShieldCheck, Folder, Briefcase, Globe, Sparkles];
+const shapes = [
+  LayoutGrid,
+  ShieldCheck,
+  Folder,
+  Briefcase,
+  Globe,
+  Sparkles,
+  FileStack,
+  Images,
+  Calculator,
+  Clock,
+  Play,
+];
 const tools: [string, number, string, any, string][] = [
   [
     "PassForge",
@@ -116,6 +138,10 @@ const tools: [string, number, string, any, string][] = [
     "#9646e6",
   ],
 ];
+tools.push(...extra);
+const order = [0, 6, 7, 8, 9, 10, 2, 3, 1, 4, 5];
+$("#count").textContent = String(tools.length);
+let sub = "All";
 let category = 0,
   favorites = false,
   saved: number[] = JSON.parse(localStorage.getItem("favorites") || "[]");
@@ -127,6 +153,7 @@ $("#install").insertAdjacentHTML("afterbegin", icon(Download));
 const modal = document.querySelector("dialog")!;
 let clean = () => {};
 function show(title: string, content: string) {
+  promo.hidden = true;
   $("#head").innerHTML =
     "<h2>" +
     title +
@@ -137,9 +164,11 @@ function show(title: string, content: string) {
   $("#body").innerHTML = content;
   $("#msg").textContent = "";
   modal.showModal();
+  modal.scrollTop = 0;
 }
 modal.onclose = () => {
   clean();
+  modal.classList.remove("wide");
   clean = () => {};
   $("#body").replaceChildren();
 };
@@ -163,12 +192,40 @@ function render() {
     .forEach((el, i) =>
       el.setAttribute(
         "aria-pressed",
-        String(el.classList.toggle("on", category === i)),
+        String(el.classList.toggle("on", category === order[i])),
       ),
     );
+  const bar = $("#groups");
+  bar.replaceChildren();
+  if (category === 6 || category === 7) {
+    const names = new Set(
+      tools.filter((t) => t[1] === category).map((t) => sections[t[0]]),
+    );
+    for (const label of ["All", ...names]) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.classList.toggle("on", sub === label);
+      b.onclick = () => {
+        sub = label;
+        render();
+      };
+      bar.append(b);
+    }
+  }
   const container = $("#cards");
+  container.classList.toggle(
+    "overview",
+    !category && !favorites && !search.value.trim(),
+  );
+  let inGroup = 0;
   container.replaceChildren();
-  tools.forEach(([name, group, desc, shape, color], id) => {
+
+  const sorted = tools
+    .map((tool, id) => ({ tool, id }))
+    .sort((a, b) => order.indexOf(a.tool[1]) - order.indexOf(b.tool[1]));
+  let lastGroup = -1;
+  sorted.forEach(({ tool: [name, group, desc, shape, color], id }) => {
+    if (sub !== "All" && sections[name] !== sub) return;
     if (
       (favorites && !saved.includes(id)) ||
       (category && category !== group) ||
@@ -179,7 +236,7 @@ function render() {
         " " +
         categories[group] +
         " " +
-        [
+        ([
           "password",
           "zip",
           "money",
@@ -190,15 +247,55 @@ function render() {
           "resume",
           "camera",
           "chat",
-        ][id]
+        ][id] ||
+          sections[name] ||
+          "")
       )
         .toLowerCase()
         .includes(search.value.trim().toLowerCase())
     )
       return;
+    if (
+      !category &&
+      !favorites &&
+      !search.value.trim() &&
+      lastGroup !== group
+    ) {
+      const heading = document.createElement("h2");
+      heading.className = "sectionTitle";
+      heading.textContent = categories[group];
+      const total = tools.filter((t) => t[1] === group).length;
+      const count = document.createElement("small");
+      count.textContent = String(total);
+      heading.append(count);
+      if (total > 3) {
+        const view = document.createElement("button");
+        view.textContent = "View all " + total + " ↗";
+        view.onclick = () => {
+          category = group;
+          render();
+          $("#categories").scrollIntoView({ block: "start" });
+          $("#categories .on").scrollIntoView({
+            block: "nearest",
+            inline: "center",
+          });
+        };
+        heading.append(view);
+      }
+      container.append(heading);
+      lastGroup = group;
+      inGroup = 0;
+    }
     const card = document.createElement("article");
+    inGroup++;
+    if (inGroup > 3 && container.classList.contains("overview"))
+      card.hidden = true;
     card.style.cssText =
-      "--c:" + color + ";--delay:" + container.children.length * 35 + "ms";
+      "--c:" +
+      color +
+      ";--delay:" +
+      Math.min(container.children.length, 6) * 28 +
+      "ms";
     card.innerHTML =
       '<button class="open"><span class="tile">' +
       icon(shape, 28) +
@@ -231,7 +328,21 @@ function render() {
     };
     open.onclick = () => {
       show(name, "");
-      clean = openTool(id, $("#body"), $("#msg"));
+      const root = $("#body"),
+        msg = $("#msg");
+      modal.scrollTop = 0;
+      modal.classList.toggle(
+        "wide",
+        group === 6 || group === 7 || group === 10,
+      );
+      clean =
+        group === 9
+          ? timeTool(name, root)
+          : group === 8
+            ? calculate(name, root)
+            : group === 6 || group === 7 || group === 10
+              ? workspace(name, root, msg, group)
+              : openTool(id, root, msg);
     };
     container.append(card);
   });
@@ -243,11 +354,15 @@ function render() {
         : "No matches. Try another category or search.") +
       "</p>";
 }
-categories.forEach((c, i) => {
+order.forEach((i) => {
+  const c = categories[i];
   const b = document.createElement("button");
   b.innerHTML = icon(shapes[i], 16) + c;
   b.onclick = () => {
     category = i;
+    sub = "All";
+    search.value = "";
+    b.scrollIntoView({ block: "nearest", inline: "center" });
     render();
   };
   $("#categories").append(b);
@@ -255,10 +370,19 @@ categories.forEach((c, i) => {
 $("#fav").onclick = $("#all").onclick = (e) => {
   favorites = (e.currentTarget as HTMLElement).id === "fav";
   category = 0;
+  sub = "All";
   search.value = "";
+  $("#categories").scrollLeft = 0;
   render();
 };
-search.oninput = render;
+search.oninput = () => {
+  if (search.value) {
+    category = 0;
+    sub = "All";
+    $("#categories").scrollLeft = 0;
+  }
+  render();
+};
 onkeydown = (e) => {
   if (e.key === "/" && !modal.open && document.activeElement !== search) {
     e.preventDefault();
@@ -275,11 +399,58 @@ $("#theme").onclick = () => {
   theme(localStorage.theme === "dark");
 };
 let install: any;
+const installed = matchMedia(
+  "(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)",
+);
+let added = false;
+const promo = document.createElement("aside");
+promo.id = "promo";
+promo.hidden = true;
+promo.innerHTML =
+  '<img src="orbit-192.png" alt=""><div><strong>Take Orbit on the go</strong><p>Install Orbit for one-tap access and offline tools.</p><div class="row"><button class="primary">Install app</button><button>Not now</button></div></div>';
+document.body.append(promo);
+const [accept, later] = promo.querySelectorAll("button");
+function dismiss() {
+  promo.hidden = true;
+  localStorage.orbitLater = String(Date.now() + 7 * 86400000);
+}
+function syncInstall() {
+  const app =
+    added ||
+    installed.matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    document.referrer.startsWith("android-app://");
+  $("#install").hidden = app;
+  if (app) promo.hidden = true;
+}
+syncInstall();
+installed.addEventListener("change", syncInstall);
+addEventListener("appinstalled", () => {
+  added = true;
+  dismiss();
+  syncInstall();
+});
+later.onclick = dismiss;
+accept.onclick = () => {
+  dismiss();
+  $("#install").click();
+};
+setTimeout(() => {
+  if (
+    !$("#install").hidden &&
+    !modal.open &&
+    Date.now() > Number(localStorage.orbitLater || 0) &&
+    document.visibilityState === "visible"
+  )
+    promo.hidden = false;
+}, 3800);
+
 addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   install = e;
 });
 $("#install").onclick = async () => {
+  dismiss();
   if (install) {
     await install.prompt();
     install = null;
@@ -296,7 +467,19 @@ ononline = onoffline = status;
 status();
 render();
 launch();
-$("#replay").insertAdjacentHTML("afterbegin", icon(Play, 15));
+function invitation() {
+  const found = location.hash.match(/^#(sign|scan)-[a-f0-9-]{36}$/);
+  if (!found || modal.open) return;
+  const label = found[1] === "sign" ? "Sign PDF" : "Scan to PDF";
+  search.value = label;
+  category = 0;
+  sub = "All";
+  favorites = false;
+  render();
+  document.querySelector<HTMLButtonElement>("article .open")?.click();
+}
+invitation();
+window.addEventListener("hashchange", invitation);
 if ("serviceWorker" in navigator)
   navigator.serviceWorker
     .register("./sw.js")
