@@ -1,5 +1,5 @@
 import { zipSync } from "fflate";
-import { PDFDocument } from "pdf-lib";
+
 const words = (s: string) => [
   ...new Set(
     s
@@ -96,7 +96,10 @@ export function openTool(id: number, root: HTMLElement, msg: HTMLElement) {
   };
   const online = "<p>Internet required. </p>";
   const get = async (url: string) => {
-    const r = await fetch(url, { signal: abort.signal, credentials: "omit" });
+    const r = await fetch(url, {
+      signal: AbortSignal.any([abort.signal, AbortSignal.timeout(12000)]),
+      credentials: "omit",
+    });
     if (!r.ok) throw Error("Service unavailable or no result.");
     return r.json();
   };
@@ -228,11 +231,18 @@ export function openTool(id: number, root: HTMLElement, msg: HTMLElement) {
       });
     }
     function save() {
-      localStorage.expenses = JSON.stringify(rows);
+      const before = localStorage.expenses || "[]";
+      try {
+        localStorage.setItem("expenses.previous", before);
+        localStorage.expenses = JSON.stringify(rows);
+      } catch {
+        rows = JSON.parse(before);
+        note("Storage full. Changes were not saved.");
+      }
       list();
     }
     setup(
-      "<p>Saved only in this browser.</p>" +
+      '<p>Saved only in this browser. <button id="undo">Restore previous list</button></p>' +
         input("Expense", "name", "maxlength=50") +
         input("Amount in ₹", "cost", "type=number min=0.01 step=0.01"),
       "Add expense",
@@ -254,6 +264,12 @@ export function openTool(id: number, root: HTMLElement, msg: HTMLElement) {
         el("cost").value = el("name").value = "";
       },
     );
+    el("undo").onclick = () => {
+      const prior = localStorage.getItem("expenses.previous");
+      if (!prior) return note("No saved changes to restore.");
+      rows = JSON.parse(prior);
+      save();
+    };
     list();
   }
   if (id === 3)
@@ -265,45 +281,102 @@ export function openTool(id: number, root: HTMLElement, msg: HTMLElement) {
       async () => {
         out("");
         if (!val("city")) throw Error("Enter a city.");
-        const place = (
-          await get(
-            "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" +
-              encodeURIComponent(val("city")),
-          )
-        ).results?.[0];
-        if (!place) throw Error("No city found.");
-        const { current: c, daily: d } = await get(
-          "https://api.open-meteo.com/v1/forecast?latitude=" +
-            place.latitude +
-            "&longitude=" +
-            place.longitude +
-            "&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=auto",
-        );
-        out(
-          place.name +
-            ", " +
-            place.country +
-            " · " +
-            c.temperature_2m +
-            "°C\nHumidity " +
-            c.relative_humidity_2m +
-            "% · Wind " +
-            c.wind_speed_10m +
-            " km/h\n\n" +
-            d.time
-              .map(
-                (day: string, i: number) =>
-                  day +
-                  "   " +
-                  d.temperature_2m_min[i] +
-                  "° – " +
-                  d.temperature_2m_max[i] +
-                  "°   Rain " +
-                  d.precipitation_probability_max[i] +
-                  "%",
+        const city = val("city");
+        async function loadPage(page: number) {
+          const res = await fetch("/api/weather", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "omit",
+            signal: AbortSignal.any([abort.signal, AbortSignal.timeout(12500)]),
+            body: JSON.stringify({ city, page }),
+          });
+          if (abort.signal.aborted) return;
+          if (!res.headers.get("content-type")?.includes("application/json")) {
+            if (
+              page !== 1 ||
+              !["localhost", "127.0.0.1"].includes(location.hostname)
+            )
+              throw Error("Forecast service unavailable.");
+            const place = (
+              await get(
+                "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" +
+                  encodeURIComponent(city),
               )
-              .join("\n"),
-        );
+            ).results?.[0];
+            if (!place) throw Error("No city found.");
+            const data = await get(
+              "https://api.open-meteo.com/v1/forecast?latitude=" +
+                place.latitude +
+                "&longitude=" +
+                place.longitude +
+                "&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=auto",
+            );
+            display({ ...data, place, pages: 1 }, page);
+            return;
+          }
+          const data = await res.json();
+          if (!res.ok)
+            throw Error(data.error || "Forecast service unavailable.");
+          display(data, page);
+        }
+        function display(
+          { place, current: c, daily: d, pages }: any,
+          page: number,
+        ) {
+          if (abort.signal.aborted) return;
+          out(
+            place.name +
+              ", " +
+              place.country +
+              " · " +
+              c.temperature_2m +
+              "°C\nHumidity " +
+              c.relative_humidity_2m +
+              "% · Wind " +
+              c.wind_speed_10m +
+              " km/h\n\n" +
+              d.time
+                .map(
+                  (day: string, i: number) =>
+                    day +
+                    "   " +
+                    d.temperature_2m_min[i] +
+                    "° – " +
+                    d.temperature_2m_max[i] +
+                    "°   Rain " +
+                    d.precipitation_probability_max[i] +
+                    "%",
+                )
+                .join("\n"),
+          );
+          if (pages < 2) return;
+          const nav = document.createElement("div");
+          nav.className = "forecast-nav";
+          nav.innerHTML =
+            "<button>Previous</button><span></span><button>Next</button>";
+          nav.querySelector("span")!.textContent = page + " / " + pages;
+          nav.querySelectorAll("button").forEach((button, i) => {
+            const next = page + (i ? 1 : -1);
+            button.disabled = next < 1 || next > pages;
+            button.onclick = async () => {
+              if (el("go").disabled) return;
+              el("go").disabled = true;
+              button.disabled = true;
+              note("Loading forecast…");
+              try {
+                await loadPage(next);
+                note("");
+              } catch (e) {
+                note(e instanceof Error ? e.message : "Try again.");
+              } finally {
+                button.disabled = false;
+                if (!abort.signal.aborted) el("go").disabled = false;
+              }
+            };
+          });
+          el("out").append(nav);
+        }
+        await loadPage(1);
       },
     );
   if (id === 4)
@@ -328,6 +401,11 @@ export function openTool(id: number, root: HTMLElement, msg: HTMLElement) {
         out(data.title + "\n" + data.author_name + " · " + code);
         const img = new Image();
         img.alt = "Video thumbnail";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.width = Number(data.thumbnail_width) || 480;
+        img.height = Number(data.thumbnail_height) || 360;
+        img.style.height = "auto";
         img.style.width = "100%";
         img.src = data.thumbnail_url;
         el("out").append(img);
@@ -343,6 +421,7 @@ export function openTool(id: number, root: HTMLElement, msg: HTMLElement) {
         input("Pages per file · blank for all", "pages", 'placeholder="1,3,5"'),
       "Download PDF",
       async () => {
+        const { PDFDocument } = await import("pdf-lib");
         const result = await PDFDocument.create();
         for (const f of files()) {
           const doc = await PDFDocument.load(await f.arrayBuffer());

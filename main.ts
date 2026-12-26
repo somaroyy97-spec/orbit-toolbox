@@ -184,7 +184,13 @@ modal.onclick = (e) => {
       modal.close();
   }
 };
+let pendingSearch = 0;
+const sorted = tools
+  .map((tool, id) => ({ tool, id }))
+  .sort((a, b) => order.indexOf(a.tool[1]) - order.indexOf(b.tool[1]));
 function render() {
+  clearTimeout(pendingSearch);
+  const query = search.value.trim().toLowerCase();
   $("#all").classList.toggle("on", !favorites);
   $("#fav").classList.toggle("on", favorites);
   document
@@ -220,9 +226,6 @@ function render() {
   let inGroup = 0;
   container.replaceChildren();
 
-  const sorted = tools
-    .map((tool, id) => ({ tool, id }))
-    .sort((a, b) => order.indexOf(a.tool[1]) - order.indexOf(b.tool[1]));
   let lastGroup = -1;
   sorted.forEach(({ tool: [name, group, desc, shape, color], id }) => {
     if (sub !== "All" && sections[name] !== sub) return;
@@ -252,7 +255,7 @@ function render() {
           "")
       )
         .toLowerCase()
-        .includes(search.value.trim().toLowerCase())
+        .includes(query)
     )
       return;
     if (
@@ -319,12 +322,21 @@ function render() {
     }
     mark();
     star.onclick = () => {
+      const previous = saved;
       saved = saved.includes(id)
         ? saved.filter((x) => x !== id)
         : [...saved, id];
-      localStorage.setItem("favorites", JSON.stringify(saved));
+      mark();
+      try {
+        localStorage.setItem("favorites", JSON.stringify(saved));
+      } catch {
+        saved = previous;
+        mark();
+        $("#network").textContent =
+          "Unable to save favorites. Check browser storage.";
+        return;
+      }
       if (favorites) render();
-      else mark();
     };
     open.onclick = () => {
       show(name, "");
@@ -346,13 +358,20 @@ function render() {
     };
     container.append(card);
   });
-  if (!container.children.length)
+  if (!container.children.length) {
+    const empty = favorites && !saved.length;
     container.innerHTML =
-      "<p>" +
-      (favorites && !saved.length
-        ? "Star a tool to save it here."
-        : "No matches. Try another category or search.") +
-      "</p>";
+      '<div class="empty"><div role="status">' +
+      icon(empty ? Star : Search, 28) +
+      (empty
+        ? "<h2>No favorites yet</h2><p>Star a tool to keep it here.</p>"
+        : "<h2>No tools found</h2><p>Try a shorter search or browse all categories.</p>") +
+      "</div><button>Browse all tools</button></div>";
+    container.querySelector("button")!.onclick = () => {
+      $("#all").click();
+      search.focus();
+    };
+  }
 }
 order.forEach((i) => {
   const c = categories[i];
@@ -381,7 +400,8 @@ search.oninput = () => {
     sub = "All";
     $("#categories").scrollLeft = 0;
   }
-  render();
+  if (search.value) pendingSearch = window.setTimeout(render, 150);
+  else render();
 };
 onkeydown = (e) => {
   if (e.key === "/" && !modal.open && document.activeElement !== search) {
@@ -407,7 +427,7 @@ const promo = document.createElement("aside");
 promo.id = "promo";
 promo.hidden = true;
 promo.innerHTML =
-  '<img src="orbit-192.png" alt=""><div><strong>Take Orbit on the go</strong><p>Install Orbit for one-tap access and offline tools.</p><div class="row"><button class="primary">Install app</button><button>Not now</button></div></div>';
+  '<img loading="lazy" decoding="async" width="42" height="42" src="orbit-192.png" alt=""><div><strong>Take Orbit on the go</strong><p>Install Orbit for one-tap access and offline tools.</p><div class="row"><button class="primary">Install app</button><button>Not now</button></div></div>';
 document.body.append(promo);
 const [accept, later] = promo.querySelectorAll("button");
 function dismiss() {

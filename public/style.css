@@ -1032,3 +1032,97 @@ article:hover {
     margin: 15px 0 1px;
   }
 }
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: clamp(24px, 6vw, 64px) 16px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+}
+.empty svg,
+.empty button {
+  color: var(--accent);
+}
+.empty h2 {
+  font-size: 21px;
+  margin: 12px 0 4px;
+}
+.empty p {
+  color: var(--dim);
+  margin: 0 0 16px;
+}
+.empty button,
+.forecast-nav button,
+#undo {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.forecast-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+.forecast-nav button:disabled {
+  opacity: 0.5;
+}
+.skeleton {
+  display: grid;
+  gap: 22px;
+  min-height: 196px;
+}
+.skeleton i {
+  border-radius: 12px;
+  background: var(--line);
+}
+.skeleton i:nth-child(2) {
+  width: 72%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton i {
+    animation: pulse 850ms ease-in-out alternate infinite;
+  }
+  .skeleton i:nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .star {
+    transition:
+      color 0.15s,
+      transform 0.15s;
+  }
+  .star:active {
+    transform: scale(0.88);
+  }
+  dialog[open]::backdrop {
+    animation: fadeIn 0.2s;
+  }
+  @keyframes pulse {
+    to {
+      opacity: 0.36;
+    }
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 480px) {
+  #body .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #body .strip > * {
+    min-width: min(100%, 125px);
+  }
+  #body .queue span,
+  #out {
+    overflow-wrap: anywhere;
+  }
+}
+nav img,
+#promo img {
+  height: auto;
+}

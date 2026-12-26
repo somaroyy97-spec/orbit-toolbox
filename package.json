@@ -3,8 +3,8 @@
   "version": "2.0.0",
   "description": "65 browser tools for PDFs, images, calculations, time, media and everyday tasks. An installable TypeScript PWA.",
   "scripts": {
-    "test": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck main.ts && node tests.cjs",
-    "build": "node prepare.cjs && esbuild main.ts --bundle --format=esm --splitting --outdir=dist --minify && node cache.cjs"
+    "test": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck main.ts photo-worker.ts && node tests.cjs && node --test api-test.mjs",
+    "build": "node prepare.cjs && esbuild main.ts photo-worker.ts --bundle --format=esm --splitting --outdir=dist --minify && node cache.cjs"
   },
   "keywords": [],
   "type": "commonjs",
@@ -16,6 +16,8 @@
     "@matbee/libreoffice-converter": "^2.7.2",
     "@mediapipe/face_detection": "^0.4.1646425229",
     "@mediapipe/selfie_segmentation": "^0.1.1675465747",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/sdk-trace-base": "^2.12.2",
     "@tesseract.js-data/eng": "^1.0.0",
     "docx": "^9.21.0",
     "dompurify": "^3.5.2",

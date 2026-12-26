@@ -8,6 +8,7 @@
     <link rel="icon" href="orbit-32.png" />
     <link rel="apple-touch-icon" href="orbit-180.png" />
     <link rel="manifest" href="app.webmanifest" />
+    <link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="main.js"></script>
   </head>
@@ -23,13 +24,13 @@
         </defs>
       </svg>
       <div class="signature" aria-hidden="true">
-        <img src="orbit-512.png" alt="" fetchpriority="high" />
+        <img width="512" height="512" src="orbit-512.png" alt="" fetchpriority="high" />
         <div class="word"><span>Orbit</span></div>
       </div>
     </div>
     <header>
       <nav>
-        <a href="./"><img src="orbit-192.png" alt="" />Orbit</a>
+        <a href="./"><img width="36" height="36" src="orbit-192.png" alt="" />Orbit</a>
         <div id="tabs">
           <button id="all">All tools</button><button id="fav">Favorites</button>
         </div>
@@ -60,7 +61,7 @@
       </footer>
     </main>
     <aside hidden id="ring" role="alert"></aside>
-    <dialog>
+    <dialog aria-labelledby="head">
       <div id="head"></div>
       <div id="body"></div>
       <div role="status" id="msg"></div>

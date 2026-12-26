@@ -131,7 +131,7 @@ export function open(name: string, k: Kit) {
   const settings: Record<string, string> = {
     "Compress image": strip(
       num("Quality %", "quality", 75, 1, 100),
-      choose("Format", "type", ["JPEG", "WebP"]),
+      choose("Format", "type", ["WebP", "JPEG"]),
     ),
     "Upscale image":
       choose("Scale", "factor", ["2", "3", "4"]) +
@@ -164,7 +164,7 @@ export function open(name: string, k: Kit) {
       choose("Degrees clockwise", "angle", ["90", "180", "270", "0"]),
       choose("Flip", "flip", ["None", "Horizontal", "Vertical"]),
     ),
-    "Convert from JPG": choose("Output", "type", ["PNG", "WebP"]),
+    "Convert from JPG": choose("Output", "type", ["WebP", "PNG"]),
     "Convert to JPG": num("JPEG quality %", "quality", 92, 1, 100),
     "Watermark image": stampFields(),
     "Crop image": info("Drag to select the area to keep."),
@@ -290,6 +290,13 @@ export function open(name: string, k: Kit) {
     html,
     "Export image",
     async (files) => {
+      if (
+        name === "Compress image" &&
+        val("type") === "WebP" &&
+        typeof OffscreenCanvas !== "undefined" &&
+        typeof OffscreenCanvas.prototype.convertToBlob === "function"
+      )
+        return webpQueue(files, number("quality") / 100, k);
       const result: Record<string, Uint8Array> = {};
       for (const [i, f] of files.entries()) {
         const im = await createImageBitmap(f);
@@ -420,4 +427,40 @@ export function open(name: string, k: Kit) {
     }
   };
   k.signal.addEventListener("abort", () => source?.close());
+}
+
+async function webpQueue(files: File[], quality: number, k: Kit) {
+  const worker = new Worker("./photo-worker.js", { type: "module" });
+  const results: Record<string, Uint8Array> = {};
+  try {
+    for (const [i, file] of files.entries()) {
+      k.signal.throwIfAborted();
+      k.note("Compressing photo " + (i + 1) + " of " + files.length);
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        const abort = () => finish(undefined, "Cancelled.");
+        const timeout = setTimeout(
+          () => finish(undefined, "Photo processing timed out."),
+          45000,
+        );
+        function finish(output?: Blob, error?: string) {
+          clearTimeout(timeout);
+          k.signal.removeEventListener("abort", abort);
+          if (output) resolve(output);
+          else reject(Error(error || "Photo processing failed."));
+        }
+        k.signal.addEventListener("abort", abort, { once: true });
+        worker.onmessage = ({ data }) => finish(data.output, data.error);
+        worker.onerror = () =>
+          finish(undefined, "Photo worker unavailable. Try JPEG.");
+        worker.postMessage({ file, quality });
+      });
+      results["image-" + (i + 1) + ".webp"] = new Uint8Array(
+        await blob.arrayBuffer(),
+      );
+    }
+    k.batch(results, "images");
+    k.note("Exported " + files.length + " image(s).");
+  } finally {
+    worker.terminate();
+  }
 }

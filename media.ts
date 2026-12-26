@@ -82,7 +82,7 @@ export function open(name: string, k: Kit) {
         const u = address(k);
         const r = await fetch(u, {
           credentials: "omit",
-          signal: k.signal,
+          signal: AbortSignal.any([k.signal, AbortSignal.timeout(120000)]),
           referrerPolicy: "no-referrer",
         });
         if (!r.ok || !r.body) throw Error("File is unavailable.");

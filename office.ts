@@ -101,7 +101,9 @@ export function office(name: string, k: Kit) {
       k.note("Loading the local conversion engine…");
       const urls: string[] = [];
       async function load(path: string, type: string) {
-        const response = await fetch("/" + path + ".bin", { signal: k.signal });
+        const response = await fetch("/" + path + ".bin", {
+          signal: AbortSignal.any([k.signal, AbortSignal.timeout(120000)]),
+        });
         if (!response.ok || !response.body)
           throw Error("Engine download failed. Check your connection.");
         const blob = await new Response(

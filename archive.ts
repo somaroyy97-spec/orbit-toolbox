@@ -13,7 +13,9 @@ export function archive(k: Kit) {
       const source = await load(file);
       const doc = await PDFDocument.create({ updateMetadata: false });
       const ctx = doc.context;
-      const profile = await fetch("/srgb.icc");
+      const profile = await fetch("/srgb.icc", {
+        signal: AbortSignal.timeout(12000),
+      });
       if (!profile.ok) throw Error("Missing color profile.");
       const icc = ctx.register(
         ctx.flateStream(new Uint8Array(await profile.arrayBuffer()), { N: 3 }),

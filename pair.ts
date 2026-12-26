@@ -158,6 +158,10 @@ export function pairing(
         code.width = 190;
         code.height = 190;
         code.className = "qr";
+        code.decoding = "async";
+        code.loading = "lazy";
+        code.width = 240;
+        code.height = 240;
         const copy = document.createElement("button");
         copy.textContent = "Copy invitation link";
         copy.onclick = async () => {

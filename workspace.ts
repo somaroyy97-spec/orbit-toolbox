@@ -240,7 +240,8 @@ export function workspace(
   category: number,
 ) {
   const ctx = kit(root, msg);
-  root.innerHTML = "<p>Loading tools…</p>";
+  root.innerHTML =
+    '<div class="skeleton" role="status" aria-label="Loading tool"><i></i><i></i><i></i></div>';
   const module =
     category === 10
       ? import("./media")
@@ -253,6 +254,11 @@ export function workspace(
     .then((m) => {
       if (!ctx.signal.aborted) m.open(name, ctx);
     })
-    .catch(ctx.fail);
+    .catch((err) => {
+      if (!ctx.signal.aborted) {
+        root.textContent = "Close and reopen this tool to retry.";
+        ctx.fail(err);
+      }
+    });
   return ctx.close;
 }
