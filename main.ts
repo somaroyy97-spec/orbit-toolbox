@@ -184,6 +184,7 @@ function show(title: string, content: string) {
   modal.scrollTop = 0;
 }
 modal.onclose = () => {
+  if (modal.open) return;
   clean();
   modal.classList.remove("wide");
   clean = () => {};
@@ -203,7 +204,7 @@ modal.onclick = (e) => {
 };
 function openById(id: number, files?: File[]) {
   if (id < 0) return;
-  if (modal.open) {
+  if (modal.open || $("#body").childElementCount) {
     clean();
     clean = () => {};
   }

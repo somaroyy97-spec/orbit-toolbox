@@ -37,7 +37,9 @@ export function hub(
   }
   el("hubClose").innerHTML = svg(X);
   el("hubClose").onclick = () => panel.close();
-  panel.addEventListener("close", () => body.replaceChildren());
+  panel.addEventListener("close", () => {
+    if (!panel.open) body.replaceChildren();
+  });
   panel.onclick = (e) => {
     if (e.target === panel) {
       const box = panel.getBoundingClientRect();
