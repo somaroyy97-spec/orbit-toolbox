@@ -2,6 +2,7 @@ const fs = require("fs"),
   crypto = require("crypto");
 const files = fs
   .readdirSync("dist")
+  .filter((x) => fs.statSync("dist/" + x).isFile())
   .filter(
     (x) =>
       x !== "sw.js" &&

@@ -43,5 +43,55 @@
         }
       ]
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Merge PDF",
+      "url": "/?tool=merge-pdf",
+      "icons": [
+        {
+          "src": "orbit-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Scan to PDF",
+      "url": "/?tool=scan-to-pdf",
+      "icons": [
+        {
+          "src": "orbit-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Compress image",
+      "url": "/?tool=compress-image",
+      "icons": [
+        {
+          "src": "orbit-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Calculator",
+      "url": "/?tool=calculator",
+      "icons": [
+        {
+          "src": "orbit-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    }
+  ]
 }

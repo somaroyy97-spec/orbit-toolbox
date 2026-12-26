@@ -12,7 +12,9 @@ function save() {
 }
 function alertUser(label: string) {
   const ring = document.getElementById("ring")!;
-  const modal = document.querySelector("dialog")!;
+  const modal =
+    document.querySelector<HTMLDialogElement>("dialog[open]") ||
+    document.querySelector("dialog")!;
   (modal.open ? modal : document.body).append(ring);
   ring.hidden = false;
   ring.innerHTML =

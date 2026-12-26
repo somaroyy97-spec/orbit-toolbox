@@ -1364,3 +1364,237 @@ nav a img {
     grid-template-columns: 1fr;
   }
 }
+html[data-accent="Marine"] {
+  --orange: #76cbff;
+  --accent: #075790;
+  --tint: #d8f0ff;
+}
+html[data-accent="Forest"] {
+  --orange: #91dc9e;
+  --accent: #146224;
+  --tint: #ddf7df;
+}
+html[data-accent="Berry"] {
+  --orange: #f799bd;
+  --accent: #961347;
+  --tint: #ffe4f0;
+}
+html.dark[data-accent="Marine"] {
+  --accent: #82ccff;
+  --tint: #163548;
+}
+html.dark[data-accent="Forest"] {
+  --accent: #91dc9e;
+  --tint: #183825;
+}
+html.dark[data-accent="Berry"] {
+  --accent: #f799bd;
+  --tint: #47152a;
+}
+#actions #history {
+  margin-left: 0;
+}
+#actions #jobs {
+  margin-left: auto;
+}
+#notice:not([hidden]),
+#footlinks,
+.recipes,
+.jobRow,
+.prefs .line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+#notice:not([hidden]) {
+  padding: 8px 14px;
+  margin-bottom: 16px;
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 13px;
+  font-size: 14px;
+}
+#notice button {
+  padding: 6px;
+  color: inherit;
+  text-decoration: underline;
+}
+#notice button:first-child {
+  margin-left: auto;
+}
+#footlinks {
+  font-size: 13px;
+}
+#footlinks button {
+  padding: 7px 0;
+  font-size: inherit;
+}
+#footlinks a:hover,
+.guide a:hover {
+  text-decoration: underline;
+}
+footer {
+  flex-wrap: wrap;
+}
+.moving {
+  opacity: 0.4;
+}
+.over {
+  outline: 2px dashed var(--accent);
+}
+.prefs details,
+.batchPanel details {
+  padding: 13px 0;
+  margin: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.prefs summary,
+.batchPanel summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.prefs .line > * {
+  flex: 1;
+}
+.prefs button,
+.jobRow button,
+.batchPanel > button {
+  border: 1px solid var(--line);
+  margin: 6px 0;
+}
+.prefs #slot {
+  min-width: 100px;
+}
+.jobRow {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.jobRow span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.batchPanel label,
+.prefs label {
+  margin: 12px 0;
+}
+.recipes label {
+  min-width: 98px;
+  flex: 1;
+}
+.batchPanel > button {
+  display: inline-flex;
+  margin-right: 8px;
+}
+.tour h3 {
+  font-size: 25px;
+  margin: 20px 0 10px;
+  letter-spacing: -0.04em;
+}
+.tour .line {
+  justify-content: space-between;
+}
+.outputPreview {
+  text-align: center;
+}
+#body .outputPreview :is(img, canvas) {
+  display: block;
+  max-height: 44vh;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  margin: 10px auto;
+}
+.guide {
+  max-width: 790px;
+  padding-block: 36px;
+}
+.guide > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 850;
+  margin-bottom: 42px;
+}
+.guide p {
+  margin: 14px 0 26px;
+  line-height: 1.8;
+}
+.guide .primary {
+  display: inline-block;
+  padding: 14px 21px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 12px;
+  margin-block: 22px;
+}
+.directory a {
+  padding: 16px;
+  background: var(--paper);
+  border-radius: 13px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 520px) {
+  #actions button {
+    min-width: 0;
+    flex: 1 1 0;
+    padding-inline: 0;
+    font-size: 10.5px;
+  }
+  #notice:not([hidden]) {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #notice button {
+    font-size: 12px;
+  }
+  #notice button:first-child {
+    margin-left: 0;
+  }
+  #footlinks {
+    flex-basis: 100%;
+  }
+  .jobRow button {
+    padding: 7px;
+  }
+}
+#hubBody label:not(.setting) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
+}
+.batchPanel .recipes {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.93fr;
+  gap: 8px;
+}
+.batchPanel .recipes label {
+  min-width: 0;
+  font-size: 12px;
+  align-self: end;
+}
+.batchPanel .recipes :is(input, select) {
+  padding: 10px 7px;
+  height: 43px;
+}
+.batchPanel details small {
+  display: block;
+}
+.batchPanel details button {
+  display: inline-flex;
+  font-size: 13px;
+  padding: 9px 11px;
+  margin: 8px 5px 0 0;
+  border: 1px solid var(--line);
+}
+#hubBody .batchPanel input[type="file"] {
+  border-style: dashed;
+  font-size: 13px;
+}

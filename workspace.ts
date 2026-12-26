@@ -106,9 +106,10 @@ function kit(
     a.textContent =
       "Download " + name + "  ·  " + (blob.size / 1024).toFixed(1) + " KB";
     output().append(a);
-    a.click();
-    record(tool, name, blob.size);
-    tap();
+    a.onclick = () => {
+      record(tool, name, blob.size);
+      tap();
+    };
     const ext = name.split(".").pop()?.toLowerCase() || "";
     const type = (
       {
@@ -119,6 +120,34 @@ function kit(
         webp: "image/webp",
       } as Record<string, string>
     )[ext];
+    if (type && localStorage.getItem("orbit.preview") === "1") {
+      const preview = document.createElement("div");
+      preview.className = "outputPreview";
+      output().prepend(preview);
+      if (ext === "pdf") {
+        preview.textContent = "Rendering first page…";
+        void import("./pages")
+          .then(async (m) => {
+            const doc = await m.load(new File([blob], name, { type }));
+            try {
+              const { c } = await m.raster(doc, 1, 1);
+              if (preview.isConnected && !signal.aborted)
+                preview.replaceChildren("Page 1 of " + doc.numPages, c);
+            } finally {
+              await doc.loadingTask.destroy();
+            }
+          })
+          .catch(() => {
+            preview.textContent =
+              "Preview unavailable. Download to inspect this file.";
+          });
+      } else {
+        const img = new Image();
+        img.src = url;
+        img.alt = name;
+        preview.append(img);
+      }
+    } else a.click();
     if (type && blob.size <= 5e7) {
       const next = document.createElement("div");
       next.className = "next";

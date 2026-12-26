@@ -1,3 +1,4 @@
+import { preferences, tour } from "./preferences";
 import {
   activity,
   clearActivity,
@@ -8,6 +9,7 @@ import {
 } from "./activity";
 import { tr, title, lang } from "./language";
 import {
+  ListOrdered,
   Command,
   History,
   SlidersHorizontal,
@@ -232,7 +234,7 @@ export function hub(
   function customize() {
     show(settings);
     body.innerHTML =
-      '<label>Language · ভাষা · भाषा<select id="locale"><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option></select></label><p>Applies to navigation and tool names. Tool instructions stay in English.</p>';
+      '<label>Language · ভাষা · भाषा<select id="locale"><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option></select></label><p>Applies to navigation, tool names and common controls. Some instructions remain in English.</p>';
     const locale = el("locale") as HTMLSelectElement;
     locale.value = lang;
     locale.onchange = () => {
@@ -253,6 +255,9 @@ export function hub(
       line.append(label, check);
       body.append(line);
     }
+    preferences(body, render);
+    toggle("diagnostics", "Send anonymous launch and error counts", () => {});
+    toggle("preview", "Preview images and PDFs before downloading", () => {});
     toggle("compact", "Compact cards", () =>
       document.body.classList.toggle("compact"),
     );
@@ -285,6 +290,21 @@ export function hub(
       body.append(stats);
     }
   }
+  control("jobs", ListOrdered, tr("Queue", "সারি", "कतार"), async () => {
+    show("Batch queue");
+    const mount = document.createElement("div");
+    body.append(mount);
+    try {
+      const { queuePanel } = await import("./jobs");
+      if (mount.isConnected) await queuePanel(mount);
+    } catch {
+      mount.textContent = "Queue unavailable in this browser.";
+    }
+  });
+  el("guide").onclick = () => {
+    show("What’s new");
+    tour(body);
+  };
   const filePicker = document.createElement("input");
   filePicker.type = "file";
   filePicker.multiple = true;

@@ -1,7 +1,9 @@
+import { applyAccent, orderIds, arrange, report } from "./preferences";
+import { tools, slug } from "./registry";
 import { hub } from "./hub";
 import { tap, record } from "./activity";
 import { groups, lang, title, tr } from "./language";
-import { extra, group as sections } from "./catalog";
+import { group as sections } from "./catalog";
 import { Clock, Calculator, Images, FileStack } from "lucide";
 import { timeTool } from "./time";
 import { calculate } from "./calculate";
@@ -21,16 +23,7 @@ import {
   Briefcase,
   Globe,
   Sparkles,
-  KeyRound,
-  FolderOpen,
-  Wallet,
-  CloudSun,
   Play,
-  FileText,
-  Activity,
-  ClipboardCheck,
-  Hand,
-  MessagesSquare,
   ArrowUpRight,
   X,
 } from "lucide";
@@ -69,81 +62,10 @@ const shapes = [
   Clock,
   Play,
 ];
-const tools: [string, number, string, any, string][] = [
-  [
-    "PassForge",
-    1,
-    "Generate strong passwords with custom rules.",
-    KeyRound,
-    "#7345ed",
-  ],
-  [
-    "File Organizer",
-    2,
-    "Sort files by type and spot duplicate copies.",
-    FolderOpen,
-    "#2285f2",
-  ],
-  [
-    "Expense Tracker",
-    3,
-    "Log expenses and track your spending in ₹.",
-    Wallet,
-    "#0aa881",
-  ],
-  [
-    "Weather",
-    4,
-    "Check local conditions and a five-day forecast.",
-    CloudSun,
-    "#f18a13",
-  ],
-  [
-    "YouTube Insights",
-    4,
-    "Find video details, channel and thumbnail.",
-    Play,
-    "#ee394e",
-  ],
-  [
-    "PDF Toolkit",
-    2,
-    "Merge PDFs or extract the pages you need.",
-    FileText,
-    "#db4a9c",
-  ],
-  [
-    "Site Monitor",
-    4,
-    "Check a website’s reachability over time.",
-    Activity,
-    "#128dae",
-  ],
-  [
-    "Résumé Match",
-    5,
-    "Compare résumé keywords with a job listing.",
-    ClipboardCheck,
-    "#5765ee",
-  ],
-  [
-    "Gesture Control",
-    5,
-    "Move your hand to change slides on camera.",
-    Hand,
-    "#e86935",
-  ],
-  [
-    "Document Q&A",
-    5,
-    "Find relevant passages in a PDF or text file.",
-    MessagesSquare,
-    "#9646e6",
-  ],
-];
-tools.push(...extra);
 const order = [0, 6, 7, 8, 9, 10, 2, 3, 1, 4, 5];
 document.documentElement.lang = lang;
+if (lang === "bn" || lang === "hi")
+  import("./strings").then((m) => m.localize());
 groups.forEach((name, i) => {
   if (name) categories[i] = name;
 });
@@ -233,9 +155,7 @@ function openById(id: number, files?: File[]) {
 }
 
 let pendingSearch = 0;
-const sorted = tools
-  .map((tool, id) => ({ tool, id }))
-  .sort((a, b) => order.indexOf(a.tool[1]) - order.indexOf(b.tool[1]));
+const sorted = tools.map((tool, id) => ({ tool, id }));
 function render() {
   clearTimeout(pendingSearch);
   const query = search.value.trim().toLowerCase();
@@ -275,6 +195,12 @@ function render() {
   container.replaceChildren();
 
   let lastGroup = -1;
+  const ids = orderIds();
+  sorted.sort(
+    (a, b) =>
+      order.indexOf(a.tool[1]) - order.indexOf(b.tool[1]) ||
+      ids.indexOf(a.id) - ids.indexOf(b.id),
+  );
   sorted.forEach(({ tool: [name, group, desc, shape, color], id }) => {
     if (sub !== "All" && sections[name] !== sub) return;
     if (
@@ -341,6 +267,30 @@ function render() {
       inGroup = 0;
     }
     const card = document.createElement("article");
+    card.draggable = true;
+    card.ondragstart = (e) => {
+      e.dataTransfer?.setData("application/x-orbit-tool", String(id));
+      card.classList.add("moving");
+    };
+    card.ondragend = () => card.classList.remove("moving");
+    card.ondragover = (e) => {
+      if (e.dataTransfer?.types.includes("application/x-orbit-tool")) {
+        e.preventDefault();
+        card.classList.add("over");
+      }
+    };
+    card.ondragleave = () => card.classList.remove("over");
+    card.ondrop = (e) => {
+      card.classList.remove("over");
+      const data = e.dataTransfer?.getData("application/x-orbit-tool");
+      if (!data) return;
+      e.preventDefault();
+      const from = Number(data);
+      if (tools[from]?.[1] === group) {
+        arrange(from, id);
+        render();
+      }
+    };
     inGroup++;
     if (
       localStorage.getItem("orbit.expand") !== "1" &&
@@ -462,6 +412,21 @@ search.oninput = () => {
 };
 onkeydown = (e) => {
   if (
+    e.altKey &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    /^Digit[1-9]$/.test(e.code) &&
+    !document.querySelector("dialog[open]") &&
+    !document.body.classList.contains("launching")
+  ) {
+    const key = localStorage.getItem("orbit.key." + e.code.slice(-1));
+    if (key !== null && tools[Number(key)]) {
+      e.preventDefault();
+      openById(Number(key));
+      return;
+    }
+  }
+  if (
     e.key === "/" &&
     !document.querySelector("dialog[open]") &&
     document.activeElement !== search
@@ -546,9 +511,59 @@ function status() {
 }
 ononline = onoffline = status;
 status();
+applyAccent();
+report("launch");
 hub(tools, openById, render);
 render();
 launch();
+const noteBar = $("#notice");
+function banner(text: string, action: string, fn: () => void) {
+  noteBar.hidden = false;
+  noteBar.replaceChildren(text);
+  const b = document.createElement("button");
+  b.textContent = action;
+  b.onclick = () => {
+    noteBar.hidden = true;
+    fn();
+  };
+  const x = document.createElement("button");
+  x.textContent = "×";
+  x.ariaLabel = "Dismiss";
+  x.onclick = () => {
+    noteBar.hidden = true;
+  };
+  noteBar.append(b, x);
+}
+const target = new URLSearchParams(location.search).get("tool");
+const route = tools.findIndex(([name]) => slug(name) === target);
+if (route >= 0) {
+  history.replaceState(null, "", "/");
+  if (document.body.classList.contains("launching"))
+    setTimeout(() => {
+      if (!document.querySelector("dialog[open]")) openById(route);
+    }, 2350);
+  else openById(route);
+} else if (
+  !localStorage.getItem("orbit.v4") &&
+  !location.search &&
+  !location.hash
+) {
+  localStorage.setItem("orbit.v4", "1");
+  banner(
+    tr(
+      "Orbit 4.0 · Batch files and save workflows.",
+      "Orbit 4.0 · একসাথে একাধিক ফাইল প্রসেস করুন।",
+      "Orbit 4.0 · कई फ़ाइलें एक साथ प्रोसेस करें।",
+    ),
+    tr("Quick tour", "দেখুন", "देखें"),
+    () => $("#guide").click(),
+  );
+}
+if ("indexedDB" in window && localStorage.getItem("orbit.private") !== "1")
+  setTimeout(
+    () => import("./jobs").then((m) => m.runQueue()).catch(() => {}),
+    2700,
+  );
 function invitation() {
   const found = location.hash.match(/^#(sign|scan)-[a-f0-9-]{36}$/);
   if (!found || modal.open) return;
@@ -562,6 +577,14 @@ function invitation() {
 }
 invitation();
 window.addEventListener("hashchange", invitation);
+if ("serviceWorker" in navigator && navigator.serviceWorker.controller)
+  navigator.serviceWorker.addEventListener("controllerchange", () =>
+    banner(
+      "Orbit has been updated. Finish your work before reloading.",
+      "Reload",
+      () => location.reload(),
+    ),
+  );
 if ("serviceWorker" in navigator)
   navigator.serviceWorker
     .register("./sw.js")

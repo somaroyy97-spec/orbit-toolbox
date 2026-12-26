@@ -1,3 +1,4 @@
+import { report } from "./preferences";
 const logKey = "orbit.activity";
 type Entry = { tool: string; time: number; format?: string; size?: number };
 export const privateMode = () => localStorage.getItem("orbit.private") === "1";
@@ -51,6 +52,7 @@ export function tap() {
     navigator.vibrate?.(12);
 }
 export function fault(kind: string) {
+  report(kind);
   if (privateMode()) return;
   try {
     const k = "orbit.errors." + kind;

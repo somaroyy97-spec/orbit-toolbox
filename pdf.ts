@@ -1,3 +1,4 @@
+import { pageBounds } from "./scan";
 import { pairing } from "./pair";
 import { archive } from "./archive";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
@@ -44,7 +45,7 @@ async function imagePDF(name: string, k: Kit) {
     "image/*",
     true,
     (scan
-      ? '<button id="camera" class="subtle">Capture page</button><input id="shot" type="file" accept="image/*" capture="environment" hidden>'
+      ? '<label class="setting">Auto-crop light pages on a dark surface<input id="detectPage" type="checkbox"></label><button id="camera" class="subtle">Capture page</button><input id="shot" type="file" accept="image/*" capture="environment" hidden>'
       : "") +
       strip(
         choose("Page size", "paper", ["A4", "Letter", "Fit image"]),
@@ -63,8 +64,14 @@ async function imagePDF(name: string, k: Kit) {
       const doc = await PDFDocument.create();
       for (const f of files) {
         const im = await createImageBitmap(f);
-        const s = Math.min(1, 3400 / Math.max(im.width, im.height)),
-          c = surface(im.width * s, im.height * s),
+        const box = (scan && k.get("detectPage").checked && pageBounds(im)) || {
+          x: 0,
+          y: 0,
+          width: im.width,
+          height: im.height,
+        };
+        const s = Math.min(1, 3400 / Math.max(box.width, box.height)),
+          c = surface(box.width * s, box.height * s),
           g = c.getContext("2d")!;
         g.fillStyle = "white";
         g.fillRect(0, 0, c.width, c.height);
@@ -75,7 +82,17 @@ async function imagePDF(name: string, k: Kit) {
               : k.val("color") === "Grayscale"
                 ? "grayscale(1)"
                 : "grayscale(1) contrast(1.9)";
-        g.drawImage(im, 0, 0, c.width, c.height);
+        g.drawImage(
+          im,
+          box.x,
+          box.y,
+          box.width,
+          box.height,
+          0,
+          0,
+          c.width,
+          c.height,
+        );
         im.close();
         const img = await doc.embedJpg(await bytes(c, "image/jpeg", 0.94)),
           m = k.number("margin");
@@ -91,14 +108,12 @@ async function imagePDF(name: string, k: Kit) {
             : k.val("orientation") === "Landscape";
         if (w > h !== landscape) [w, h] = [h, w];
         const r = Math.min((w - 2 * m) / c.width, (h - 2 * m) / c.height);
-        doc
-          .addPage([w, h])
-          .drawImage(img, {
-            width: r * c.width,
-            height: r * c.height,
-            x: (w - r * c.width) / 2,
-            y: (h - r * c.height) / 2,
-          });
+        doc.addPage([w, h]).drawImage(img, {
+          width: r * c.width,
+          height: r * c.height,
+          x: (w - r * c.width) / 2,
+          y: (h - r * c.height) / 2,
+        });
       }
       const data = await doc.save();
       k.download(data, scan ? "scan.pdf" : "images.pdf");

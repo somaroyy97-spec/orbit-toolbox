@@ -152,3 +152,22 @@ test("release check rolls back only after repeated failures and guards newer rel
   );
   assert.equal(rollbacks, 1);
 });
+test("diagnostics accept only predefined categories and discard extra fields", async (t) => {
+  const events = await import("./api/events.mjs");
+  const logs = [];
+  t.mock.method(console, "log", (line) => logs.push(JSON.parse(line)));
+  const send = (data) =>
+    events.POST(
+      new Request("https://example.com/api/events", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(data),
+      }),
+    );
+  assert.equal((await send({ event: "unsupported" })).status, 400);
+  assert.equal(
+    (await send({ event: "launch", file: "private.pdf" })).status,
+    204,
+  );
+  assert.deepEqual(logs, [{ event: "orbit.launch", version: 4 }]);
+});

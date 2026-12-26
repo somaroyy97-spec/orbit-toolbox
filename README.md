@@ -1,16 +1,23 @@
-# Orbit 3.0 · Personal Toolbox
+# Orbit 4.0 · Personal Toolbox
 
-[Open Orbit](https://orbit-toolbox-eight.vercel.app) · [Mobile preview](docs/mobile.png) · [Run locally](#run-locally)
+[Open Orbit](https://orbit-toolbox-eight.vercel.app) · [Tool guides](https://orbit-toolbox-eight.vercel.app/tools/) · [Mobile preview](docs/mobile.png) · [Run locally](#run-locally)
 
 **65 tools in one installable workspace.** Merge PDFs, resize images, calculate loan payments, or set a timer from the same dashboard. Press `/` to search, select a category to see its full collection, and star frequent tools for quick access.
 
 ![Orbit desktop workspace with grouped PDF and image tools](docs/desktop.png)
 
 <details>
-<summary>Mobile dashboard and scientific calculator</summary>
+<summary>Mobile dashboard, queue and scientific calculator</summary>
 
-<img src="docs/mobile.png" width="310" alt="Orbit mobile dashboard"> <img src="docs/scientific.png" width="310" alt="Scientific calculator with degree and radian modes">
+<img src="docs/mobile.png" width="260" alt="Orbit mobile dashboard"> <img src="docs/queue.png" width="260" alt="Batch queue on mobile"> <img src="docs/scientific.png" width="260" alt="Scientific calculator with degree and radian modes">
 </details>
+
+## New in 4.0
+
+- **Queue** saves PDFs and images to IndexedDB on the current device. Combine rotation, a text watermark, PDF page numbers and image format, width or quality settings. Save one reusable workflow without retaining watermark text. Jobs run in a worker while the app is open. After a reload, an unfinished file restarts from the beginning. Remove saved files when finished, especially on shared devices.
+- **Customize** offers four accents, card order, Alt + 1 through Alt + 9 shortcuts and optional preview before downloading single PDFs or images. Drag cards within one category or use the move buttons. Transfer preferences manually using export and import with a synced folder. There is no account-based sync.
+- **Scan to PDF** optionally locates light pages on a dark background. Review the result before sharing. Cropping assumes an upright page and does not correct perspective.
+- **Quick tour** introduces common actions. Reopen it from **What's new**. Supported launchers provide shortcuts for Merge PDF, Scan to PDF, Compress image and Calculator.
 
 ## Quick start
 
@@ -18,7 +25,7 @@
 - Drag a PDF or photo onto the dashboard, paste a clipboard image or choose **Open files** to find compatible tools. On supported devices the installed app can receive files from the system share sheet. Incoming files expire after one minute if Orbit has not received them.
 - Choose **Compress image** and export WebP. Under **Continue with**, choose **Convert to JPG**, then **Watermark image**. A single supported output transfers directly to the next tool. ZIP archives are not passed between tools.
 - WebP batches on supported browsers show progress and allow pausing between photos, resuming or canceling. Closing a tool discards the active job. There is no background processing after closing the app.
-- In **Customize**, select compact cards, show every tool, hide recents or enable vibration where available. English, Bengali and Hindi are available for primary dashboard navigation and tool names. Detailed instructions and settings remain in English.
+- In **Customize**, select compact cards, show every tool, hide recents or enable vibration where available. English, Bengali and Hindi are available for primary dashboard navigation and tool names. Many labels and instructions are translated. Some descriptions, settings and status messages remain in English.
 - **History** lists export metadata for up to seven days, with a shared limit of 60 recent tool and export entries. It does not keep original filenames, file contents or download links. Clear history manually or enable private mode to clear it and stop new activity records and diagnostic counts. Favorites, settings, expenses and alarms are separate.
 
 ## Tool library
@@ -46,6 +53,8 @@ The animated intro plays on every launch and refresh in the browser and installe
 - **Clock → Timer** — set hours, minutes and seconds. Keep Orbit open and the device awake for timely sound alerts.
 
 ## Processing and privacy
+
+Read the [privacy notice](https://orbit-toolbox-eight.vercel.app/privacy/) and [terms](https://orbit-toolbox-eight.vercel.app/terms/). Optional diagnostics send only launch and error categories to the Orbit endpoint. Reporting is disabled by default. Private mode stops activity records and pauses the queue after the current file. It does not erase saved queue items.
 
 Ordinary file operations run in the browser. No Orbit account or application database is required. Local file selections are limited to 50 MB per operation. High-resolution files and long documents may still exceed device memory.
 
@@ -82,6 +91,9 @@ Open [localhost:8080](http://localhost:8080). On Windows, use `py serve.py` if n
 
 | Source | Responsibility |
 | --- | --- |
+| `jobs.ts`, `job-worker.ts` | Persistent batch queue and document and image processing |
+| `preferences.ts`, `strings.ts` | Theme, ordering, shortcuts, preference transfer and interface translations |
+| `registry.ts`, `site.cjs` | Shared tool registry, static tool guides, structured data, sitemap and notices |
 | `hub.ts`, `language.ts`, `activity.ts` | Command palette, file routing, dashboard preferences, translations and local activity |
 | `main.ts`, `catalog.ts`, `launch.ts` | Dashboard, category filters, saved tools, app installation and launch animation |
 | `workspace.ts`, `tools.ts` | Shared file queue, downloads, dialog cleanup and original utilities |
@@ -105,7 +117,7 @@ Production runs `api/weather.mjs` as a Vercel function. Send a JSON POST to `/ap
 
 ## Verification and deployment
 
-`npm test` checks TypeScript, calculator behavior, catalog counts, API pagination, cache behavior, rate limits, provider outages and rollback decisions. External services are mocked. After building, install Python Playwright and Chromium and run `python smoke.py` for browser integration checks. For browser smoke testing, verify offline reload, a three-page PDF split, an image export, a short countdown and the intro on both web and installed app reloads.
+`npm test` checks TypeScript, calculator behavior, catalog counts, API pagination, cache behavior, rate limits, provider outages and rollback decisions. External services are mocked. The Chromium smoke suite opens all 65 tools and tests queue recovery. After building, install Python Playwright and Chromium and run `python smoke.py` for browser integration checks. For browser smoke testing, verify offline reload, a three-page PDF split, an image export, a short countdown and the intro on both web and installed app reloads.
 
 Vercel uses `vercel.json` to install dependencies, build with esbuild and serve `dist/`. Other hosts need an equivalent weather route and should serve the build at the domain root over HTTPS with the same headers.
 

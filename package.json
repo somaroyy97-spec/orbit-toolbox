@@ -1,10 +1,10 @@
 {
   "name": "orbit-toolbox",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "65 browser tools for PDFs, images, calculations, time, media and everyday tasks. An installable TypeScript PWA.",
   "scripts": {
-    "test": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck main.ts photo-worker.ts && node tests.cjs && node --test api-test.mjs",
-    "build": "node prepare.cjs && esbuild main.ts photo-worker.ts --bundle --format=esm --splitting --outdir=dist --minify && node cache.cjs"
+    "test": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck main.ts photo-worker.ts job-worker.ts && node tests.cjs && node --test api-test.mjs",
+    "build": "node prepare.cjs && esbuild main.ts photo-worker.ts job-worker.ts --bundle --format=esm --splitting --outdir=dist --minify && node cache.cjs && node site.cjs"
   },
   "keywords": [],
   "type": "commonjs",

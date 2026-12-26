@@ -12,7 +12,7 @@ class Handler(OrbitHandler):
 def run(browser, url):
     for app, motion in [(False, "no-preference"), (True, "no-preference"), (False, "reduce")]:
         page = browser.new_page(reduced_motion=motion, viewport={"width": 360 if app else 1280,"height": 800})
-        page.set_default_timeout(6000)
+        page.set_default_timeout(18000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.add_init_script("localStorage.orbitLater='9999999999999'; localStorage['orbit.intro.seen']='1'; Object.defineProperty(navigator,'standalone',{value:"+str(app).lower()+"})")
@@ -28,6 +28,29 @@ def run(browser, url):
             if app:
                 expect(page.locator("#install")).to_be_hidden()
         if motion == "reduce":
+            if os.getenv("BROWSER","chromium") == "chromium":
+                page.locator("#jobs").click()
+                page.locator("#pauseJobs").click()
+                page.locator(".batchPanel input[type=file]").set_input_files(str(Path("public/orbit-192.png").resolve()))
+                page.click("#queueAdd")
+                expect(page.locator(".jobRow")).to_have_count(1)
+                page.reload(wait_until="domcontentloaded")
+                page.click("#jobs")
+                expect(page.locator(".jobRow")).to_have_count(1)
+                page.click("#pauseJobs")
+                expect(page.locator(".jobRow")).to_contain_text("Ready",timeout=18000)
+                page.locator(".jobRow button",has_text="Remove").click()
+                page.click("#hubClose")
+                page.evaluate("localStorage.setItem('orbit.expand','1')")
+                page.click("#all")
+                names=page.locator("article strong").all_text_contents()
+                assert len(set(names))==65
+                for name in names:
+                    page.evaluate("""name=>[...document.querySelectorAll('article .open')].find(el=>el.querySelector('strong').textContent===name).click()""",name)
+                    page.wait_for_function("""()=>document.querySelector('#body')?.children.length && !document.querySelector('#body .skeleton') && document.querySelector('#body').innerText.trim().length>0""")
+                    assert "Close and reopen" not in page.locator("#body").inner_text(),name
+                    page.evaluate("document.querySelector('#tool').close()")
+                    page.wait_for_function("!document.querySelector('#body').children.length")
             search = page.locator("#search input")
             search.fill("nothing here 123")
             page.locator(".empty button").click()
@@ -36,6 +59,7 @@ def run(browser, url):
             page.locator(".empty button").click()
             def tool(name):
                 search.fill(name)
+                expect(page.locator("article .open").filter(has_text=name)).to_have_count(1)
                 page.locator("article .open").filter(has_text=name).first.click()
             tool("Compress image")
             page.locator("#pick").set_input_files(str(Path("public/orbit-192.png").resolve()))

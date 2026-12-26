@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="canonical" href="https://orbit-toolbox-eight.vercel.app/" />
     <title>Orbit — Personal Toolbox</title>
     <meta
       name="description"
@@ -74,9 +75,10 @@
       <div id="actions" role="group" aria-label="Workspace">
         <button id="find" aria-keyshortcuts="Control+K Meta+K"></button>
         <button id="importFiles"></button>
-        <button id="history"></button>
+        <button id="jobs"></button><button id="history"></button>
         <button id="customize"></button>
       </div>
+      <div id="notice" hidden role="status"></div>
       <div id="recent"></div>
       <div id="categories"></div>
       <div id="groups"></div>
@@ -90,7 +92,12 @@
         </div>
       </div>
       <footer>
-        <span>Orbit · Personal Toolbox</span> <span id="network"></span>
+        <div id="footlinks">
+          <button id="guide">What's new</button
+          ><a href="/tools/">All tool guides</a><a href="/privacy/">Privacy</a
+          ><a href="/terms/">Terms</a>
+        </div>
+        <span id="network"></span>
       </footer>
     </main>
     <aside hidden id="ring" role="alert"></aside>
