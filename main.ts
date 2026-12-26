@@ -1,3 +1,6 @@
+import { hub } from "./hub";
+import { tap, record } from "./activity";
+import { groups, lang, title, tr } from "./language";
 import { extra, group as sections } from "./catalog";
 import { Clock, Calculator, Images, FileStack } from "lucide";
 import { timeTool } from "./time";
@@ -140,17 +143,31 @@ const tools: [string, number, string, any, string][] = [
 ];
 tools.push(...extra);
 const order = [0, 6, 7, 8, 9, 10, 2, 3, 1, 4, 5];
-$("#count").textContent = String(tools.length);
+document.documentElement.lang = lang;
+groups.forEach((name, i) => {
+  if (name) categories[i] = name;
+});
+$("h1").innerHTML =
+  tr("Your toolbox", "আপনার টুলবক্স", "आपका टूलबॉक्स") + "<span>.</span>";
+$(".intro p").textContent =
+  tools.length +
+  tr(" tools in one workspace.", "টি টুল এক জায়গায়।", " टूल एक जगह।");
+$("#all").textContent = tr("All tools", "সব টুল", "सभी टूल");
+$("#fav").textContent = tr("Favorites", "পছন্দ", "पसंदीदा");
+$("#install").textContent = tr("Install app", "ইনস্টল", "इंस्टॉल");
+
 let sub = "All";
 let category = 0,
   favorites = false,
   saved: number[] = JSON.parse(localStorage.getItem("favorites") || "[]");
 const search = $("#search input") as HTMLInputElement;
+search.placeholder = tr("Search tools...", "টুল খুঁজুন...", "टूल खोजें...");
+search.ariaLabel = search.placeholder;
 $("#search").insertAdjacentHTML("afterbegin", icon(Search, 20));
 $("#all").insertAdjacentHTML("afterbegin", icon(Layers));
 $("#fav").insertAdjacentHTML("afterbegin", icon(Star));
 $("#install").insertAdjacentHTML("afterbegin", icon(Download));
-const modal = document.querySelector("dialog")!;
+const modal = document.querySelector<HTMLDialogElement>("#tool")!;
 let clean = () => {};
 function show(title: string, content: string) {
   promo.hidden = true;
@@ -184,6 +201,36 @@ modal.onclick = (e) => {
       modal.close();
   }
 };
+function openById(id: number, files?: File[]) {
+  if (id < 0) return;
+  if (modal.open) {
+    clean();
+    clean = () => {};
+  }
+  const [name, group] = tools[id];
+  record(name);
+  tap();
+
+  show(title(id, name), "");
+  const root = $("#body"),
+    msg = $("#msg");
+  modal.scrollTop = 0;
+  modal.classList.toggle("wide", group === 6 || group === 7 || group === 10);
+  clean =
+    group === 9
+      ? timeTool(name, root)
+      : group === 8
+        ? calculate(name, root)
+        : group === 6 || group === 7 || group === 10
+          ? workspace(name, root, msg, group, files, (next, file) =>
+              openById(
+                tools.findIndex((t) => t[0] === next),
+                [file],
+              ),
+            )
+          : openTool(id, root, msg);
+}
+
 let pendingSearch = 0;
 const sorted = tools
   .map((tool, id) => ({ tool, id }))
@@ -233,6 +280,8 @@ function render() {
       (favorites && !saved.includes(id)) ||
       (category && category !== group) ||
       !(
+        title(id, name) +
+        " " +
         name +
         " " +
         desc +
@@ -271,9 +320,10 @@ function render() {
       const count = document.createElement("small");
       count.textContent = String(total);
       heading.append(count);
-      if (total > 3) {
+      if (total > 3 && localStorage.getItem("orbit.expand") !== "1") {
         const view = document.createElement("button");
-        view.textContent = "View all " + total + " ↗";
+        view.textContent =
+          tr("View all ", "সব দেখুন ", "सभी देखें ") + total + " ↗";
         view.onclick = () => {
           category = group;
           render();
@@ -291,7 +341,11 @@ function render() {
     }
     const card = document.createElement("article");
     inGroup++;
-    if (inGroup > 3 && container.classList.contains("overview"))
+    if (
+      localStorage.getItem("orbit.expand") !== "1" &&
+      inGroup > 3 &&
+      container.classList.contains("overview")
+    )
       card.hidden = true;
     card.style.cssText =
       "--c:" +
@@ -303,7 +357,7 @@ function render() {
       '<button class="open"><span class="tile">' +
       icon(shape, 28) +
       "</span><strong>" +
-      name +
+      title(id, name) +
       '</strong><span class="desc">' +
       desc +
       '</span><span class="bottom"><span class="tag">' +
@@ -322,6 +376,7 @@ function render() {
     }
     mark();
     star.onclick = () => {
+      tap();
       const previous = saved;
       saved = saved.includes(id)
         ? saved.filter((x) => x !== id)
@@ -338,24 +393,25 @@ function render() {
       }
       if (favorites) render();
     };
-    open.onclick = () => {
-      show(name, "");
-      const root = $("#body"),
-        msg = $("#msg");
-      modal.scrollTop = 0;
-      modal.classList.toggle(
-        "wide",
-        group === 6 || group === 7 || group === 10,
-      );
-      clean =
-        group === 9
-          ? timeTool(name, root)
-          : group === 8
-            ? calculate(name, root)
-            : group === 6 || group === 7 || group === 10
-              ? workspace(name, root, msg, group)
-              : openTool(id, root, msg);
-    };
+    open.onclick = () => openById(id);
+    if (
+      group === 4 ||
+      ["Social downloads", "Direct media download"].includes(name)
+    )
+      card.querySelector(".tag")!.append(" · Online");
+    else if (
+      [
+        "Convert to MP3",
+        "Convert to MP4",
+        "Blur face",
+        "Remove background",
+        "Translate PDF",
+        "Word to PDF",
+        "PowerPoint to PDF",
+        "Excel to PDF",
+      ].includes(name)
+    )
+      card.querySelector(".tag")!.append(" · May need internet");
     container.append(card);
   });
   if (!container.children.length) {
@@ -404,7 +460,11 @@ search.oninput = () => {
   else render();
 };
 onkeydown = (e) => {
-  if (e.key === "/" && !modal.open && document.activeElement !== search) {
+  if (
+    e.key === "/" &&
+    !document.querySelector("dialog[open]") &&
+    document.activeElement !== search
+  ) {
     e.preventDefault();
     search.focus();
   }
@@ -427,7 +487,7 @@ const promo = document.createElement("aside");
 promo.id = "promo";
 promo.hidden = true;
 promo.innerHTML =
-  '<img loading="lazy" decoding="async" width="42" height="42" src="orbit-192.png" alt=""><div><strong>Take Orbit on the go</strong><p>Install Orbit for one-tap access and offline tools.</p><div class="row"><button class="primary">Install app</button><button>Not now</button></div></div>';
+  '<img loading="lazy" decoding="async" width="42" height="42" src="nav.webp" alt=""><div><strong>Take Orbit on the go</strong><p>Install Orbit for one-tap access and offline tools.</p><div class="row"><button class="primary">Install app</button><button>Not now</button></div></div>';
 document.body.append(promo);
 const [accept, later] = promo.querySelectorAll("button");
 function dismiss() {
@@ -458,7 +518,7 @@ accept.onclick = () => {
 setTimeout(() => {
   if (
     !$("#install").hidden &&
-    !modal.open &&
+    !document.querySelector("dialog[open]") &&
     Date.now() > Number(localStorage.orbitLater || 0) &&
     document.visibilityState === "visible"
   )
@@ -485,6 +545,7 @@ function status() {
 }
 ononline = onoffline = status;
 status();
+hub(tools, openById, render);
 render();
 launch();
 function invitation() {
@@ -512,15 +573,26 @@ let last = -100,
 new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
 function draw(ms: number) {
   if (!reduce.matches) requestAnimationFrame(draw);
-  if (!visible || ms - last < 40) return;
+  if (
+    !visible ||
+    ms - last < 40 ||
+    (ms < 1600 &&
+      !reduce.matches &&
+      document.body.classList.contains("launching"))
+  )
+    return;
   last = ms;
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
-  if (canvas.width !== w * 2 || canvas.height !== h * 2) {
-    canvas.width = w * 2;
-    canvas.height = h * 2;
+  const scale = Math.min(devicePixelRatio, 2);
+  if (
+    canvas.width !== Math.round(w * scale) ||
+    canvas.height !== Math.round(h * scale)
+  ) {
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
   }
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const t = ms * 0.00052;
   ctx.strokeStyle = "#141411";

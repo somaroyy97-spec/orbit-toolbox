@@ -430,11 +430,37 @@ export function open(name: string, k: Kit) {
 }
 
 async function webpQueue(files: File[], quality: number, k: Kit) {
+  const job = new AbortController();
+  const signal = AbortSignal.any([job.signal, k.signal]);
+  const controls = document.createElement("div");
+  controls.className = "next";
+  controls.innerHTML = "<button>Pause</button><button>Cancel</button>";
+  const [pause, cancel] = controls.querySelectorAll("button");
+  const progress = k.root.querySelector("progress")!;
+  progress.max = files.length;
+  progress.value = 0;
+  progress.after(controls);
+  let paused = false,
+    wake: (() => void) | undefined;
+  pause.onclick = () => {
+    paused = !paused;
+    pause.textContent = paused ? "Resume" : "Pause";
+    if (!paused) wake?.();
+    else k.note("Pausing after this photo…");
+  };
+  cancel.onclick = () => job.abort(Error("Cancelled."));
+  signal.addEventListener("abort", () => wake?.(), { once: true });
   const worker = new Worker("./photo-worker.js", { type: "module" });
   const results: Record<string, Uint8Array> = {};
   try {
     for (const [i, file] of files.entries()) {
-      k.signal.throwIfAborted();
+      if (paused && !signal.aborted) {
+        k.note("Paused · " + i + " of " + files.length);
+        await new Promise<void>((resolve) => {
+          wake = resolve;
+        });
+      }
+      signal.throwIfAborted();
       k.note("Compressing photo " + (i + 1) + " of " + files.length);
       const blob = await new Promise<Blob>((resolve, reject) => {
         const abort = () => finish(undefined, "Cancelled.");
@@ -444,11 +470,11 @@ async function webpQueue(files: File[], quality: number, k: Kit) {
         );
         function finish(output?: Blob, error?: string) {
           clearTimeout(timeout);
-          k.signal.removeEventListener("abort", abort);
+          signal.removeEventListener("abort", abort);
           if (output) resolve(output);
           else reject(Error(error || "Photo processing failed."));
         }
-        k.signal.addEventListener("abort", abort, { once: true });
+        signal.addEventListener("abort", abort, { once: true });
         worker.onmessage = ({ data }) => finish(data.output, data.error);
         worker.onerror = () =>
           finish(undefined, "Photo worker unavailable. Try JPEG.");
@@ -457,10 +483,13 @@ async function webpQueue(files: File[], quality: number, k: Kit) {
       results["image-" + (i + 1) + ".webp"] = new Uint8Array(
         await blob.arrayBuffer(),
       );
+      progress.value = i + 1;
     }
+    signal.throwIfAborted();
     k.batch(results, "images");
     k.note("Exported " + files.length + " image(s).");
   } finally {
+    controls.remove();
     worker.terminate();
   }
 }

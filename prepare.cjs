@@ -52,3 +52,8 @@ for (const dir of ["face_detection", "selfie_segmentation"]) {
     if (file.startsWith(dir)) copy("@mediapipe/" + dir + "/" + file, file);
   }
 }
+require("esbuild").buildSync({
+  entryPoints: ["public/style.css"],
+  outfile: "dist/style.css",
+  minify: true,
+});

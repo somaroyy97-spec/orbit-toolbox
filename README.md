@@ -1,4 +1,4 @@
-# Orbit · Personal Toolbox
+# Orbit 3.0 · Personal Toolbox
 
 [Open Orbit](https://orbit-toolbox-eight.vercel.app) · [Mobile preview](docs/mobile.png) · [Run locally](#run-locally)
 
@@ -11,6 +11,15 @@
 
 <img src="docs/mobile.png" width="310" alt="Orbit mobile dashboard"> <img src="docs/scientific.png" width="310" alt="Scientific calculator with degree and radian modes">
 </details>
+
+## Quick start
+
+- Press **Ctrl + K** or **⌘ + K**, type a tool name, move with the arrow keys and press Enter. Use **/** for dashboard search.
+- Drag a PDF or photo onto the dashboard, paste a clipboard image or choose **Open files** to find compatible tools. On supported devices the installed app can receive files from the system share sheet. Incoming files expire after one minute if Orbit has not received them.
+- Choose **Compress image** and export WebP. Under **Continue with**, choose **Convert to JPG**, then **Watermark image**. A single supported output transfers directly to the next tool. ZIP archives are not passed between tools.
+- WebP batches on supported browsers show progress and allow pausing between photos, resuming or canceling. Closing a tool discards the active job. There is no background processing after closing the app.
+- In **Customize**, select compact cards, show every tool, hide recents or enable vibration where available. English, Bengali and Hindi are available for primary dashboard navigation and tool names. Detailed instructions and settings remain in English.
+- **History** lists export metadata for up to seven days, with a shared limit of 60 recent tool and export entries. It does not keep original filenames, file contents or download links. Clear history manually or enable private mode to clear it and stop new activity records and diagnostic counts. Favorites, settings, expenses and alarms are separate.
 
 ## Tool library
 
@@ -73,6 +82,7 @@ Open [localhost:8080](http://localhost:8080). On Windows, use `py serve.py` if n
 
 | Source | Responsibility |
 | --- | --- |
+| `hub.ts`, `language.ts`, `activity.ts` | Command palette, file routing, dashboard preferences, translations and local activity |
 | `main.ts`, `catalog.ts`, `launch.ts` | Dashboard, category filters, saved tools, app installation and launch animation |
 | `workspace.ts`, `tools.ts` | Shared file queue, downloads, dialog cleanup and original utilities |
 | `pdf.ts`, `pages.ts`, `edit.ts`, `read.ts`, `archive.ts`, `office.ts` | PDF rendering, transformations, editing, extraction, archival and Office conversion |
@@ -99,6 +109,8 @@ Production runs `api/weather.mjs` as a Vercel function. Send a JSON POST to `/ap
 
 Vercel uses `vercel.json` to install dependencies, build with esbuild and serve `dist/`. Other hosts need an equivalent weather route and should serve the build at the domain root over HTTPS with the same headers.
 
-For post-deploy checks, run `node release-check.mjs` in trusted release automation with `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID`, `DEPLOYMENT_ID` and `PREVIOUS_DEPLOYMENT_ID` set by the release system. The check probes the shell, JavaScript and weather validation route. After three failures it verifies the previous target and rechecks the current production ID before requesting a rollback. This command requires separate CI configuration.
+The GitHub Actions workflow checks pushes to main and pull requests in Chromium, Firefox and WebKit. The release job runs only on main when the repository variable `ORBIT_AUTO_DEPLOY` is `true`. Configure repository variables `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID` plus the Actions secret `VERCEL_TOKEN` before enabling it. Keep credentials out of source control. Deployment uses the existing Orbit project and runs a health check that can request rollback.
+
+For standalone post-deploy checks, run `node release-check.mjs` in trusted release automation with `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID`, `DEPLOYMENT_ID` and `PREVIOUS_DEPLOYMENT_ID` set by the release system. The check probes the shell, JavaScript and weather validation route. After three failures it verifies the previous target and rechecks the current production ID before requesting a rollback. This command requires separate CI configuration.
 
 Built by [Soma Roy](https://github.com/somaroyy97-spec).

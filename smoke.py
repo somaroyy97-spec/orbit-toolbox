@@ -43,7 +43,38 @@ def run(browser, url):
             with page.expect_download() as event:
                 page.locator("#run").click()
             assert event.value.path().read_bytes()[8:12]==b'WEBP'
+            page.locator(".next button",has_text="Convert to JPG").click()
+            expect(page.locator("#queue")).to_contain_text("image-1.webp")
+            with page.expect_download() as jpg:
+                page.click("#run")
+            assert jpg.value.path().read_bytes()[:2]==b'\xff\xd8'
+            page.locator(".next button",has_text="Watermark image").click()
+            expect(page.locator("#queue")).to_contain_text("image-1.jpg")
             page.keyboard.press("Escape")
+            page.locator("#history").click()
+            expect(page.locator(".log")).to_have_count(2)
+            page.click("#hubClose")
+            page.keyboard.press("Control+k")
+            page.fill("#commands","Scientific calculator")
+            page.keyboard.press("Enter")
+            expect(page.locator("#head")).to_contain_text("Scientific calculator")
+            page.keyboard.press("Escape")
+            page.click("#customize")
+            page.get_by_text("Private mode ·",exact=False).click()
+            assert page.evaluate("localStorage.getItem('orbit.activity')===null")
+            page.get_by_text("Compact cards").click()
+            page.click("#hubClose")
+            expect(page.locator("body")).to_have_class("compact")
+            page.evaluate("""() => {
+                const dt=new DataTransfer()
+                dt.items.add(new File(["abc"],"demo.pdf",{type:"application/pdf"}))
+                document.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))
+            }""")
+            page.fill("#commands","Merge PDF")
+            page.keyboard.press("Enter")
+            expect(page.locator("#queue")).to_contain_text("demo.pdf")
+            page.keyboard.press("Escape")
+            expect(page.locator("#recent")).to_be_empty()
             tool("Expense Tracker")
             page.fill("#name","Lunch")
             page.fill("#cost","75")
@@ -61,13 +92,30 @@ def run(browser, url):
             page.click("#go")
             page.get_by_role("button",name="Next").click()
             expect(page.locator("#out")).to_contain_text("Day 2")
+            page.keyboard.press("Escape")
+            for code,label in [("bn","ছবি ছোট করুন"),("hi","फ़ोटो छोटी करें")]:
+                page.click("#customize")
+                with page.expect_navigation(wait_until="domcontentloaded"):
+                    page.select_option("#locale",code)
+                page.fill("#search input",label)
+                expect(page.locator("article .open strong")).to_have_count(1)
+                expect(page.locator("article .open strong")).to_have_text(label)
+            if os.getenv("BROWSER","chromium")=="chromium":
+                page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+                page.evaluate("""() => {
+                    const form=document.createElement('form'), input=document.createElement('input'), data=new DataTransfer()
+                    data.items.add(new File(["data"],"shared.pdf",{type:"application/pdf"}))
+                    input.type='file';input.name='files';input.files=data.files;form.method='post'
+                    form.enctype='multipart/form-data';form.action='/receive';form.append(input);document.body.append(form);form.submit()
+                }""")
+                expect(page.locator("#hubBody p")).to_contain_text("1 file(s)")
         assert not errors,errors
         print("Passed",app,motion,flush=True)
         page.close()
 
 with ThreadingHTTPServer(("127.0.0.1",0), Handler) as server, sync_playwright() as pw:
     threading.Thread(target=server.serve_forever,daemon=True).start()
-    browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+    browser=getattr(pw,os.getenv("BROWSER","chromium")).launch(executable_path=os.getenv("CHROMIUM_PATH"))
     run(browser,f"http://127.0.0.1:{server.server_port}/")
     browser.close()
     server.shutdown()

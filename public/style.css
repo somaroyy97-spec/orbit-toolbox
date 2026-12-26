@@ -1126,3 +1126,241 @@ nav img,
 #promo img {
   height: auto;
 }
+#actions,
+#recent,
+.next {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#actions {
+  margin: -14px 0 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+#actions button {
+  font-size: 13px;
+  padding: 10px;
+  gap: 7px;
+}
+#actions #history {
+  margin-left: auto;
+}
+#actions kbd {
+  font-size: 11px;
+  padding: 2px 6px;
+}
+#recent {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#recent:not(:empty) {
+  padding: 0 0 16px;
+}
+#recent strong {
+  font-size: 13px;
+  color: var(--dim);
+  margin-right: 6px;
+}
+#recent button,
+.next button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 8px 12px;
+  border-radius: 24px;
+  font-size: 13px;
+}
+#recent button svg:last-child {
+  display: none;
+}
+.shortcut svg:first-child {
+  color: var(--c);
+}
+#hub .line {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+#hub h2 {
+  font-size: 22px;
+}
+#hubBody p {
+  font-size: 14px;
+  margin: 10px 0 16px;
+}
+#hubBody label.setting,
+.log {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.setting input {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.log {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#hubBody small {
+  color: var(--dim);
+}
+.options {
+  overflow: auto;
+  max-height: min(49dvh, 390px);
+  margin-top: 14px;
+  overscroll-behavior: contain;
+}
+.options .shortcut {
+  width: 100%;
+  justify-content: start;
+  padding: 13px;
+  text-align: left;
+  color: var(--ink);
+  white-space: normal;
+}
+.options svg:last-child {
+  margin-left: auto;
+  color: var(--dim);
+}
+.options .shortcut[aria-selected="true"],
+#recent button:hover,
+.next button:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+.compact article .desc,
+.compact article .bottom {
+  display: none;
+}
+.compact article .open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 48px 18px 16px;
+  min-height: 88px;
+}
+.compact article .open strong {
+  margin: 0;
+  font-size: 16px;
+  white-space: normal;
+}
+.compact .tile {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+.next {
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--dim);
+}
+#body progress {
+  accent-color: var(--accent);
+  height: 8px;
+  width: 100%;
+}
+.dragging,
+#body input.dragging {
+  outline: 2px dashed var(--accent);
+  background: var(--tint);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+#body #pick {
+  border-style: dashed;
+  padding: 18px 12px;
+}
+#body #pick::file-selector-button {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  margin-right: 12px;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  #actions {
+    margin: -4px 0 14px;
+    gap: 2px;
+  }
+  #actions button {
+    flex: 1;
+    flex-direction: column;
+    font-size: 11px;
+    padding: 8px 3px;
+    white-space: normal;
+  }
+  #actions kbd {
+    display: none;
+  }
+  #recent button {
+    font-size: 12px;
+  }
+  .intro h1 {
+    letter-spacing: -0.04em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #recent button:hover {
+    transform: translateY(-1px);
+  }
+  .options .shortcut[aria-selected="true"] svg:last-child {
+    transform: translate(2px, -2px);
+  }
+  .options svg {
+    transition: transform 0.16s;
+  }
+}
+/* Reserve the header and toolbar before the icon module loads. */
+nav a img {
+  width: 39px;
+  height: 39px;
+}
+#theme {
+  width: 42px;
+  height: 42px;
+}
+#actions {
+  min-height: 54px;
+}
+#categories {
+  min-height: 48px;
+}
+@media (max-width: 700px) {
+  nav {
+    min-height: 111px;
+  }
+  nav a img {
+    width: 34px;
+    height: 34px;
+  }
+  #tabs {
+    min-height: 39px;
+  }
+  #actions {
+    min-height: 70px;
+  }
+}
+.catalogLoading {
+  grid-column: 1/-1;
+  min-height: 65vh;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.catalogLoading i:nth-child(2) {
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .catalogLoading {
+    grid-template-columns: 1fr;
+  }
+}

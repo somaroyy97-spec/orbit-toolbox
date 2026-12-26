@@ -1,3 +1,4 @@
+import { record, fault, tap } from "./activity";
 import { zipSync } from "fflate";
 export function input(label: string, id: string, extra = "") {
   return "<label>" + label + '<input id="' + id + '" ' + extra + "></label>";
@@ -63,7 +64,14 @@ export function pack(data: Record<string, Uint8Array>) {
   return zipSync(data, { level: 0 });
 }
 export type Kit = ReturnType<typeof kit>;
-function kit(root: HTMLElement, msg: HTMLElement) {
+type Chain = (name: string, file: File) => void;
+function kit(
+  root: HTMLElement,
+  msg: HTMLElement,
+  tool: string,
+  initial: File[] | undefined,
+  chain: Chain,
+) {
   const stop = new AbortController();
   const { signal } = stop;
   let url = "",
@@ -99,6 +107,39 @@ function kit(root: HTMLElement, msg: HTMLElement) {
       "Download " + name + "  ·  " + (blob.size / 1024).toFixed(1) + " KB";
     output().append(a);
     a.click();
+    record(tool, name, blob.size);
+    tap();
+    const ext = name.split(".").pop()?.toLowerCase() || "";
+    const type = (
+      {
+        pdf: "application/pdf",
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        png: "image/png",
+        webp: "image/webp",
+      } as Record<string, string>
+    )[ext];
+    if (type && blob.size <= 5e7) {
+      const next = document.createElement("div");
+      next.className = "next";
+      next.append("Continue with");
+      for (const action of ext === "pdf"
+        ? ["Compress PDF", "Watermark PDF", "Page numbers", "Rotate PDF"]
+        : [
+            "Compress image",
+            "Convert to JPG",
+            "Watermark image",
+            "Resize image",
+            "JPG to PDF",
+          ]) {
+        if (action === tool) continue;
+        const b = document.createElement("button");
+        b.textContent = action;
+        b.onclick = () => chain(action, new File([blob], name, { type }));
+        next.append(b);
+      }
+      output().append(next);
+    }
   }
   function batch(items: Record<string, Uint8Array>, name: string) {
     const names = Object.keys(items);
@@ -107,6 +148,8 @@ function kit(root: HTMLElement, msg: HTMLElement) {
     else download(pack(items), name + ".zip");
   }
   function fail(e: unknown) {
+    if (!signal.aborted && !(e instanceof Error && e.message === "Cancelled."))
+      fault("tool");
     note(
       e instanceof Error
         ? e.message
@@ -191,13 +234,88 @@ function kit(root: HTMLElement, msg: HTMLElement) {
       files = list;
       refresh();
     }
-    if (accept)
-      get("pick").onchange = () => {
-        add(Array.from(get("pick").files || []));
-        get("pick").value = "";
+    if (accept) {
+      const pick = get("pick");
+      const hint = document.createElement("small");
+      hint.textContent = "Drop files here or paste from the clipboard";
+      pick.after(hint);
+      const receive = (list: File[]) => {
+        if (!multiple && list.length > 1) {
+          note("Choose one file at a time.");
+          return;
+        }
+        const types = accept
+          .toLowerCase()
+          .split(",")
+          .map((t) => t.trim());
+        if (
+          list.some(
+            (f) =>
+              !types.some((t) =>
+                t.startsWith(".")
+                  ? f.name.toLowerCase().endsWith(t) ||
+                    (t === ".pdf" && f.type === "application/pdf")
+                  : t.endsWith("/*")
+                    ? f.type.startsWith(t.slice(0, -1))
+                    : f.type === t,
+              ),
+          )
+        ) {
+          note("Accepted files: " + accept);
+          return;
+        }
+        add(list);
       };
+      root.addEventListener(
+        "dragover",
+        (e) => {
+          e.preventDefault();
+          pick.classList.add("dragging");
+        },
+        { signal },
+      );
+      root.addEventListener(
+        "dragleave",
+        () => pick.classList.remove("dragging"),
+        { signal },
+      );
+      root.addEventListener(
+        "drop",
+        (e) => {
+          e.preventDefault();
+          pick.classList.remove("dragging");
+          receive(Array.from(e.dataTransfer?.files || []));
+        },
+        { signal },
+      );
+      document.addEventListener(
+        "paste",
+        (e) => {
+          if (e.clipboardData?.files.length) {
+            e.preventDefault();
+            receive(Array.from(e.clipboardData.files));
+          }
+        },
+        { signal },
+      );
+      if (initial?.length) {
+        const batch = initial;
+        initial = undefined;
+        queueMicrotask(() => {
+          if (!signal.aborted) receive(batch);
+        });
+      }
+      pick.onchange = () => {
+        receive(Array.from(pick.files || []));
+        pick.value = "";
+      };
+    }
     go.onclick = async () => {
+      if (busy) return;
       busy = true;
+      const loading = document.createElement("progress");
+      loading.ariaLabel = "Processing files";
+      go.after(loading);
       go.disabled = true;
       output().replaceChildren();
       note("Working…");
@@ -210,6 +328,7 @@ function kit(root: HTMLElement, msg: HTMLElement) {
         fail(e);
       } finally {
         go.disabled = false;
+        loading.remove();
         busy = false;
       }
     };
@@ -238,8 +357,10 @@ export function workspace(
   root: HTMLElement,
   msg: HTMLElement,
   category: number,
+  initial: File[] | undefined,
+  chain: Chain,
 ) {
-  const ctx = kit(root, msg);
+  const ctx = kit(root, msg, name, initial, chain);
   root.innerHTML =
     '<div class="skeleton" role="status" aria-label="Loading tool"><i></i><i></i><i></i></div>';
   const module =

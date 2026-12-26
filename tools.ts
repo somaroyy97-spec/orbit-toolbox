@@ -1,3 +1,4 @@
+import { record } from "./activity";
 import { zipSync } from "fflate";
 
 const words = (s: string) => [
@@ -19,6 +20,11 @@ function download(data: Uint8Array, name: string) {
   a.href = URL.createObjectURL(new Blob([new Uint8Array(data)]));
   a.download = name;
   a.click();
+  record(
+    name.endsWith(".zip") ? "File Organizer" : "PDF Toolkit",
+    name,
+    data.length,
+  );
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 function random(n: number) {
