@@ -27,7 +27,7 @@
 
 Open the [web app](https://orbit-toolbox-eight.vercel.app) and choose **Install app** in a compatible browser. On iPhone or iPad, use **Safari → Share → Add to Home Screen**. Dismissing the web prompt snoozes it for seven days.
 
-The intro runs on the first standalone launch in a browser profile, unless reduced motion is enabled. It stays off in the website and on later launches. Clearing app data resets this preference.
+The animated intro plays on every launch and refresh in the browser and installed app. It finishes automatically and respects the device’s reduced motion setting.
 
 ## Try it
 
@@ -73,7 +73,7 @@ Open [localhost:8080](http://localhost:8080). On Windows, use `py serve.py` if n
 
 | Source | Responsibility |
 | --- | --- |
-| `main.ts`, `catalog.ts`, `launch.ts` | Dashboard, category filters, saved tools, app installation and first launch |
+| `main.ts`, `catalog.ts`, `launch.ts` | Dashboard, category filters, saved tools, app installation and launch animation |
 | `workspace.ts`, `tools.ts` | Shared file queue, downloads, dialog cleanup and original utilities |
 | `pdf.ts`, `pages.ts`, `edit.ts`, `read.ts`, `archive.ts`, `office.ts` | PDF rendering, transformations, editing, extraction, archival and Office conversion |
 | `image.ts`, `vision.ts`, `media.ts`, `web.ts` | Canvas operations, MediaPipe, FFmpeg, HTML rendering and capture |
@@ -82,7 +82,7 @@ Open [localhost:8080](http://localhost:8080). On Windows, use `py serve.py` if n
 
 ## Verification and deployment
 
-`npm test` checks TypeScript, calculator behavior and catalog counts. For browser smoke testing, verify offline reload, a three-page PDF split, an image export, a short countdown and the standalone-only launch behavior.
+`npm test` checks TypeScript, calculator behavior and catalog counts. For browser smoke testing, verify offline reload, a three-page PDF split, an image export, a short countdown and the intro on both web and installed app reloads.
 
 Vercel uses `vercel.json` to install dependencies, build with esbuild and serve `dist/`. Other hosts should serve the build at the domain root over HTTPS and mirror the response headers in that file.
 

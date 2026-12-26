@@ -21,15 +21,5 @@ export function launch() {
     splash.classList.add("playing");
     timeout = window.setTimeout(finish, 2320);
   }
-  const installed =
-    matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone;
-  if (!installed || reduced.matches) return;
-  try {
-    if (localStorage.getItem("orbit.intro.seen")) return;
-    localStorage.setItem("orbit.intro.seen", "1");
-    play();
-  } catch {
-    finish();
-  }
+  play();
 }
