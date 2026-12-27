@@ -1,7 +1,70 @@
 import { lang, title } from "./language";
 import { tools } from "./registry";
 // Only translate Orbit-authored labels. Never send document or form data to a translator.
-const rows = `Builds a flattened PDF/A-2b candidate with sRGB output intent and XMP metadata. Text, forms and annotations become pixels. Check conformance with an independent validator before archiving.|sRGB ও XMP সহ সমতল PDF/A-2b তৈরি করার চেষ্টা করে। লেখা, ফর্ম ও মন্তব্য ছবিতে পরিণত হয়। সংরক্ষণের আগে আলাদা যাচাইকরণ টুল দিয়ে পরীক্ষা করুন।|sRGB और XMP सहित समतल PDF/A-2b बनाने का प्रयास करता है। टेक्स्ट, फ़ॉर्म और टिप्पणियाँ चित्र बन जाते हैं। संग्रह से पहले दूसरे सत्यापन टूल से जाँचें।
+const rows = `Cloud sync|ক্লাউড সিঙ্ক|क्लाउड सिंक
+Enable cloud sync|ক্লাউড সিঙ্ক চালু করুন|क्लाउड सिंक चालू करें
+Automatically sync favorites, order, shortcuts, language and theme. Files and expenses stay on this device. Anyone with your code can read, change or delete these settings.|পছন্দ, ক্রম, শর্টকাট, ভাষা ও থিম স্বয়ংক্রিয়ভাবে মিলিয়ে রাখুন। ফাইল ও খরচ ডিভাইসে থাকে। কোড থাকলে যে কেউ এই সেটিংস পড়তে, বদলাতে বা মুছতে পারে।|पसंदीदा, क्रम, शॉर्टकट, भाषा और थीम अपने आप सिंक करें। फ़ाइलें और खर्च डिवाइस पर रहते हैं। कोड वाला कोई भी व्यक्ति ये सेटिंग्स देख, बदल या मिटा सकता है।
+Connect this device|ডিভাইসটি যুক্ত করুন|यह डिवाइस जोड़ें
+Copy sync code|সিঙ্ক কোড কপি করুন|सिंक कोड कॉपी करें
+Disconnect|সংযোগ বিচ্ছিন্ন করুন|कनेक्शन हटाएँ
+Delete cloud copy|ক্লাউড কপি মুছুন|क्लाउड कॉपी मिटाएँ
+Sync now|এখনই সিঙ্ক করুন|अभी सिंक करें
+Manual backup|ম্যানুয়াল ব্যাকআপ|मैन्युअल बैकअप
+Save a copy to a cloud-synced folder, then load it on another device. Includes layout, language, favorites and shortcuts only. Import replaces these preferences and reloads Orbit.|সিঙ্ক করা ফোল্ডারে কপি রেখে অন্য ডিভাইসে খুলুন। এতে শুধু বিন্যাস, ভাষা, পছন্দ ও শর্টকাট থাকে। আমদানি করলে এগুলি বদলে Orbit আবার খুলবে।|सिंक किए गए फ़ोल्डर में प्रति रखकर दूसरे डिवाइस पर खोलें। इसमें केवल लेआउट, भाषा, पसंदीदा और शॉर्टकट हैं। आयात करने पर ये बदलेंगे और Orbit फिर खुलेगा।
+Arrange tools & shortcuts|টুল ও শর্টকাট সাজান|टूल और शॉर्टकट व्यवस्थित करें
+Drag a card within a category, or move it here. Assign Alt + 1 through Alt + 9 to your most-used tools.|বিভাগের মধ্যে কার্ড টেনে বা এখানে সরান। পছন্দের টুলের জন্য Alt + 1 থেকে Alt + 9 বাছুন।|श्रेणी के भीतर कार्ड खींचें या यहाँ हटाएँ-बढ़ाएँ। पसंदीदा टूल के लिए Alt + 1 से Alt + 9 चुनें।
+No shortcut|শর্টকাট নেই|कोई शॉर्टकट नहीं
+Reset order|আগের ক্রম ফেরান|क्रम रीसेट करें
+Send anonymous launch and error counts|চালু হওয়া ও ত্রুটির সংখ্যা নাম ছাড়া পাঠান|बिना नाम के लॉन्च और त्रुटि की गिनती भेजें
+Alarms and expenses stay on this device. Private mode pauses sync and queued work and stops activity history and diagnostics.|অ্যালার্ম ও খরচ এই ডিভাইসে থাকে। ব্যক্তিগত মোডে সিঙ্ক ও সারির কাজ থামে এবং ইতিহাস ও ত্রুটির তথ্য জমা হয় না।|अलार्म और खर्च इसी डिवाइस पर रहते हैं। निजी मोड में सिंक और कतार रुकती है और इतिहास व निदान दर्ज नहीं होते।
+Applies to navigation, tool names and common controls. Some instructions remain in English.|নেভিগেশন, টুলের নাম ও সাধারণ নিয়ন্ত্রণের ভাষা বদলায়। কিছু নির্দেশ ইংরেজিতে থাকে।|नेविगेशन, टूल के नाम और सामान्य नियंत्रण की भाषा बदलती है। कुछ निर्देश अंग्रेज़ी में रहते हैं।
+Pause after current file|বর্তমান ফাইলের পর থামুন|मौजूदा फ़ाइल के बाद रोकें
+Resume queue|আবার চালান|कतार फिर शुरू करें
+Batch files stay in this browser until removed. Leave Orbit open to process in the background. After reopening, unfinished files restart automatically.|না মুছলে ফাইল এই ব্রাউজারেই থাকে। কাজ চলতে Orbit খোলা রাখুন। আবার খুললে অসমাপ্ত ফাইল শুরু থেকে চলবে।|फ़ाइलें हटाने तक इसी ब्राउज़र में रहती हैं। काम चलते रहने के लिए Orbit खुला रखें। दोबारा खोलने पर अधूरी फ़ाइलों का काम फिर शुरू होगा।
+PDFs or images · up to 50 MB per batch|PDF বা ছবি · প্রতি ধাপে ৫০ MB পর্যন্ত|PDF या फ़ोटो · प्रति बैच 50 MB तक
+Rotate 90°|৯০° ঘোরান|90° घुमाएँ
+Watermark|জলছাপ|वॉटरमार्क
+Number PDF pages|PDF পৃষ্ঠায় নম্বর দিন|PDF में पृष्ठ संख्या लगाएँ
+Image format|ছবির ফরম্যাট|चित्र प्रारूप
+Max width|সর্বোচ্চ প্রস্থ|अधिकतम चौड़ाई
+Save workflow|কাজের ধাপ রাখুন|कार्यक्रम सहेजें
+Reset workflow|ধাপ রিসেট করুন|कार्यक्रम रीसेट करें
+Watermark text and filenames are excluded from saved settings.|জলছাপের লেখা ও ফাইলের নাম সেটিংসে থাকে না।|वॉटरमार्क का टेक्स्ट और फ़ाइल के नाम सेटिंग्स में नहीं रखे जाते।
+Private mode is on.|ব্যক্তিগত মোড চালু আছে।|निजी मोड चालू है।
+Exports from the last seven days. File contents are never saved here.|গত সাত দিনের রপ্তানি। ফাইলের বিষয়বস্তু এখানে রাখা হয় না।|पिछले सात दिनों के निर्यात। फ़ाइल की सामग्री यहाँ नहीं रखी जाती।
+Your recent exports will appear here.|সাম্প্রতিক রপ্তানি এখানে দেখাবে।|हाल के निर्यात यहाँ दिखेंगे।
+Clear recent tools and exports|সাম্প্রতিক টুল ও রপ্তানির ইতিহাস মুছুন|हाल के टूल और निर्यात का इतिहास मिटाएँ
+Find your tools|টুল খুঁজুন|अपने टूल खोजें
+Press Ctrl + K or ⌘ + K to search. Star a tool to keep it in Favorites. Drag cards within a category to reorder them.|খুঁজতে Ctrl + K বা ⌘ + K চাপুন। তারকা দিয়ে পছন্দে রাখুন। বিভাগে কার্ড টেনে ক্রম বদলান।|खोजने के लिए Ctrl + K या ⌘ + K दबाएँ। तारे से पसंदीदा में जोड़ें। श्रेणी में कार्ड खींचकर क्रम बदलें।
+Keep working on a file|একই ফাইলে পরের কাজ করুন|उसी फ़ाइल पर काम जारी रखें
+Drop a PDF or photo on the dashboard. Use Continue with after processing to send a single output to the next tool.|ড্যাশবোর্ডে PDF বা ছবি ছাড়ুন। একটি ফল পরের টুলে দিতে Continue with বাছুন।|डैशबोर्ड पर PDF या फ़ोटो छोड़ें। एक परिणाम अगले टूल में भेजने के लिए Continue with चुनें।
+Batch work|একসাথে একাধিক ফাইল|एक साथ कई फ़ाइलें
+Choose Queue to save files on this device. Orbit processes one at a time while open. Reopen Orbit to restart unfinished work. Remove saved files when finished.|ফাইল রাখতে সারি বাছুন। Orbit খোলা থাকলে একবারে একটি ফাইল চলে। আবার খুললে অসম্পূর্ণ কাজ শুরু হয়। কাজ শেষে ফাইল মুছুন।|फ़ाइल सहेजने के लिए कतार चुनें। Orbit खुला रहने पर एक-एक फ़ाइल चलती है। फिर खोलने पर अधूरा काम शुरू होता है। काम के बाद फ़ाइलें हटाएँ।
+Make it yours|নিজের মতো সাজান|अपनी पसंद से सजाएँ
+Customize the accent, language and shortcuts. Private mode stops recent activity and diagnostics, and pauses saved jobs.|রং, ভাষা ও শর্টকাট বদলান। ব্যক্তিগত মোডে ইতিহাস, ত্রুটির তথ্য ও সারির কাজ থেমে যায়।|रंग, भाषा और शॉर्टकट बदलें। निजी मोड में इतिहास, निदान और सहेजे गए काम रुकते हैं।
+What’s new|নতুন কী আছে|नया क्या है
+What's new|নতুন কী আছে|नया क्या है
+All tool guides|সব টুলের নির্দেশিকা|सभी टूल की गाइड
+Privacy|গোপনীয়তা|गोपनीयता
+Terms|শর্তাবলি|शर्तें
+Take Orbit on the go|সঙ্গে রাখুন Orbit|Orbit को साथ रखें
+Install Orbit for one-tap access and offline tools.|এক চাপে খুলতে ও অফলাইনে কাজ করতে Orbit ইনস্টল করুন।|एक टैप में खोलने और ऑफलाइन टूल के लिए Orbit इंस्टॉल करें।
+Install app|অ্যাপ ইনস্টল করুন|ऐप इंस्टॉल करें
+Not now|এখন নয়|अभी नहीं
+All|সব|सभी
+Organize|সাজান|व्यवस्थित करें
+Optimize|আকার কমান|अनुकूलित करें
+Edit|সম্পাদনা|संपादन
+Create|তৈরি করুন|बनाएँ
+Modify|বদলান|बदलें
+Reading|পড়া|पढ़ें
+Security|সুরক্ষা|सुरक्षा
+No favorites yet|এখনও পছন্দের টুল নেই|अभी कोई पसंदीदा नहीं
+Star a tool to keep it here.|টুলে তারকা দিয়ে এখানে রাখুন।|यहाँ रखने के लिए टूल पर तारा दबाएँ।
+No tools found|কোনো টুল মেলেনি|कोई टूल नहीं मिला
+Try a shorter search or browse all categories.|ছোট শব্দে খুঁজুন বা সব বিভাগ দেখুন।|छोटे शब्द से खोजें या सभी श्रेणियाँ देखें।
+Browse all tools|সব টুল দেখুন|सभी टूल देखें
+Builds a flattened PDF/A-2b candidate with sRGB output intent and XMP metadata. Text, forms and annotations become pixels. Check conformance with an independent validator before archiving.|sRGB ও XMP সহ সমতল PDF/A-2b তৈরি করার চেষ্টা করে। লেখা, ফর্ম ও মন্তব্য ছবিতে পরিণত হয়। সংরক্ষণের আগে আলাদা যাচাইকরণ টুল দিয়ে পরীক্ষা করুন।|sRGB और XMP सहित समतल PDF/A-2b बनाने का प्रयास करता है। टेक्स्ट, फ़ॉर्म और टिप्पणियाँ चित्र बन जाते हैं। संग्रह से पहले दूसरे सत्यापन टूल से जाँचें।
 Uses the browser’s on-device Summarizer when available. Otherwise ranks sentences by word frequency.|ব্রাউজারের স্থানীয় Summarizer থাকলে সেটি ব্যবহার করে। না থাকলে শব্দের পুনরাবৃত্তি দেখে বাক্য বেছে নেয়।|उपलब्ध होने पर ब्राउज़र का स्थानीय Summarizer उपयोग होता है। अन्यथा शब्दों की आवृत्ति से वाक्य चुने जाते हैं।
 Text mode extracts Latin text. For older file types or layout, choose LibreOffice. It downloads 78 MB on demand, can take several minutes and requires sufficient memory. Fonts and spacing can change.|টেক্সট মোডে লাতিন অক্ষর নেওয়া হয়। পুরোনো ফাইল বা পুরো বিন্যাসের জন্য LibreOffice বাছুন। ৭৮ MB ডাউনলোড, পর্যাপ্ত মেমরি ও কয়েক মিনিট লাগতে পারে। ফন্ট বা ফাঁক বদলাতে পারে।|टेक्स्ट मोड लैटिन लिपि निकालता है। पुराने प्रारूप या लेआउट के लिए LibreOffice चुनें। 78 MB डाउनलोड, पर्याप्त मेमोरी और कुछ मिनट लग सकते हैं। फ़ॉन्ट और दूरी बदल सकते हैं।
 Requires the browser Translator API and a supported language pair. PDF mode overlays translated lines on white rectangles. For complex layouts or rotated text, select plain text. Language models may download on first use.|ব্রাউজারের Translator API ও সমর্থিত ভাষা জোড়া প্রয়োজন। PDF মোডে সাদা অংশে অনুবাদ বসে। জটিল বিন্যাসে সাধারণ লেখা বাছুন। প্রথমবার মডেল ডাউনলোড হতে পারে।|ब्राउज़र Translator API और समर्थित भाषा जोड़ी चाहिए। PDF में सफेद आयत पर अनुवाद दिखता है। जटिल या घूमे हुए पन्नों के लिए सादा टेक्स्ट चुनें। पहली बार मॉडल डाउनलोड हो सकता है।
@@ -227,7 +290,8 @@ export function localize() {
       )
     )
       return;
-    if (el.matches("label,button,option,small,summary,p,h2")) {
+    if (el.matches("article")) return;
+    if (el.matches("label,button,option,small,summary,p,h2,h3,a,strong")) {
       for (const n of Array.from(el.childNodes)) {
         if (n.nodeType !== Node.TEXT_NODE) continue;
         const key = n.textContent?.trim() || "",
@@ -240,7 +304,9 @@ export function localize() {
     }
     for (const child of el.children) visit(child);
   }
-  for (const panel of document.querySelectorAll("dialog")) {
+  for (const panel of document.querySelectorAll(
+    "dialog,#groups,#footlinks,#promo,#cards",
+  )) {
     visit(panel);
     new MutationObserver((ms) => {
       for (const mutation of ms) {

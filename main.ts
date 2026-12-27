@@ -1,3 +1,5 @@
+import { description } from "./descriptions";
+import { startSync } from "./cloud";
 import { applyAccent, orderIds, arrange, report } from "./preferences";
 import { tools, slug } from "./registry";
 import { hub } from "./hub";
@@ -211,6 +213,8 @@ function render() {
         " " +
         name +
         " " +
+        description(id, desc) +
+        " " +
         desc +
         " " +
         categories[group] +
@@ -310,7 +314,7 @@ function render() {
       "</span><strong>" +
       title(id, name) +
       '</strong><span class="desc">' +
-      desc +
+      description(id, desc) +
       '</span><span class="bottom"><span class="tag">' +
       categories[group] +
       "</span>" +
@@ -349,7 +353,9 @@ function render() {
       group === 4 ||
       ["Social downloads", "Direct media download"].includes(name)
     )
-      card.querySelector(".tag")!.append(" · Online");
+      card
+        .querySelector(".tag")!
+        .append(tr(" · Online", " · অনলাইন", " · ऑनलाइन"));
     else if (
       [
         "Convert to MP3",
@@ -362,7 +368,15 @@ function render() {
         "Excel to PDF",
       ].includes(name)
     )
-      card.querySelector(".tag")!.append(" · May need internet");
+      card
+        .querySelector(".tag")!
+        .append(
+          tr(
+            " · May need internet",
+            " · ইন্টারনেট লাগতে পারে",
+            " · इंटरनेट लग सकता है",
+          ),
+        );
     container.append(card);
   });
   if (!container.children.length) {
@@ -507,13 +521,42 @@ $("#install").onclick = async () => {
     );
 };
 function status() {
-  $("#network").textContent = navigator.onLine ? "● Online" : "○ Offline";
+  $("#network").textContent = navigator.onLine
+    ? tr("● Online", "● অনলাইন", "● ऑनलाइन")
+    : tr("○ Offline", "○ অফলাইন", "○ ऑफलाइन");
 }
 ononline = onoffline = status;
 status();
 applyAccent();
 report("launch");
 hub(tools, openById, render);
+function refreshPreferences() {
+  saved = JSON.parse(localStorage.getItem("favorites") || "[]");
+  applyAccent();
+  theme(localStorage.theme === "dark");
+  document.body.classList.toggle(
+    "compact",
+    localStorage.getItem("orbit.compact") === "1",
+  );
+  render();
+  dispatchEvent(new Event("orbit-activity"));
+  if ((localStorage.getItem("orbit.lang") || "en") !== lang) {
+    banner(
+      tr(
+        "Language changed. Reload when ready.",
+        "ভাষা বদলেছে। কাজ শেষে রিলোড করুন।",
+        "भाषा बदल गई। काम पूरा करके रीलोड करें।",
+      ),
+      tr("Reload", "রিলোড", "रीलोड"),
+      () => location.reload(),
+    );
+  }
+}
+addEventListener("orbit-synced", refreshPreferences);
+addEventListener("storage", (e) => {
+  if (e.key === "orbit.link.v1") refreshPreferences();
+});
+setTimeout(startSync, 250);
 render();
 launch();
 const noteBar = $("#notice");
@@ -544,16 +587,16 @@ if (route >= 0) {
     }, 2350);
   else openById(route);
 } else if (
-  !localStorage.getItem("orbit.v4") &&
+  !localStorage.getItem("orbit.v41") &&
   !location.search &&
   !location.hash
 ) {
-  localStorage.setItem("orbit.v4", "1");
+  localStorage.setItem("orbit.v41", "1");
   banner(
     tr(
-      "Orbit 4.0 · Batch files and save workflows.",
-      "Orbit 4.0 · একসাথে একাধিক ফাইল প্রসেস করুন।",
-      "Orbit 4.0 · कई फ़ाइलें एक साथ प्रोसेस करें।",
+      "Orbit 4.1 · Sync settings across devices.",
+      "Orbit 4.1 · ডিভাইসের মধ্যে সেটিংস সিঙ্ক করুন।",
+      "Orbit 4.1 · डिवाइसों पर सेटिंग्स सिंक करें।",
     ),
     tr("Quick tour", "দেখুন", "देखें"),
     () => $("#guide").click(),

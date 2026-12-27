@@ -171,3 +171,59 @@ test("diagnostics accept only predefined categories and discard extra fields", a
   );
   assert.deepEqual(logs, [{ event: "orbit.launch", version: 4 }]);
 });
+
+test("sync endpoint scopes private blobs and rejects stale writes", async () => {
+  const { handler } = await import("./api/sync.mjs");
+  let data, version;
+  const check = (path, options) => {
+    assert.match(path, /^preferences\/[a-f0-9]{64}\.bin$/);
+    if (options.ifMatch && options.ifMatch !== version)
+      throw Error("Precondition failed");
+  };
+  const api = handler({
+    async put(path, text, options) {
+      check(path, options);
+      assert.equal(options.access, "private");
+      data = text;
+      version = version ? "v2" : "v1";
+      return { etag: version };
+    },
+    async get(path, options) {
+      check(path, options);
+      assert.equal(options.useCache, false);
+      return data
+        ? { blob: { etag: version }, stream: new Response(data).body }
+        : null;
+    },
+    async del(path, options) {
+      check(path, options);
+      data = null;
+    },
+  });
+  const send = (body) =>
+    api(
+      new Request("https://example.org/api/sync", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: "c".repeat(64), ...body }),
+      }),
+    );
+  const valid = "M".repeat(120);
+  assert.equal((await send({ action: "create", data: "invalid" })).status, 400);
+  assert.equal((await send({ action: "create", data: valid })).status, 200);
+  assert.deepEqual(await (await send({ action: "read" })).json(), {
+    version: "v1",
+    data: valid,
+  });
+  assert.equal(
+    (await send({ action: "write", data: valid, version: "old" })).status,
+    409,
+  );
+  assert.equal(
+    (await send({ action: "write", data: valid, version: "v1" })).status,
+    200,
+  );
+  assert.equal((await send({ action: "delete", version: "v1" })).status, 409);
+  assert.equal((await send({ action: "delete", version: "v2" })).status, 200);
+  assert.equal((await send({ action: "read" })).status, 404);
+});

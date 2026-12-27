@@ -275,7 +275,7 @@ export function hub(
     });
     const note = document.createElement("p");
     note.textContent =
-      "Favorites, alarms and expenses stay on this device. Private mode only affects Orbit activity and diagnostics.";
+      "Alarms and expenses stay on this device. Private mode pauses sync and queued work and stops activity history and diagnostics.";
     body.append(note);
     if (!privateMode()) {
       const stats = document.createElement("small");

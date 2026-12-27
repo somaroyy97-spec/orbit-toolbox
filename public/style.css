@@ -1598,3 +1598,33 @@ footer {
   border-style: dashed;
   font-size: 13px;
 }
+.cloudControls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cloudControls button {
+  white-space: normal;
+  flex: 1 1 40%;
+  padding: 10px;
+  color: var(--accent);
+}
+.cloudControls input {
+  flex-basis: 100%;
+  font-size: 14px;
+}
+.cloudControls input + button {
+  background: var(--tint);
+}
+#syncStatus {
+  display: block;
+  margin-block: 5px;
+  overflow-wrap: anywhere;
+}
+html:is([lang="bn"], [lang="hi"]) :is(button, h1, h2, h3, strong) {
+  letter-spacing: normal;
+}
+html:is([lang="bn"], [lang="hi"]) #actions button {
+  white-space: normal;
+}

@@ -1,3 +1,4 @@
+import { keys, showSync, validate } from "./cloud";
 import { tools } from "./registry";
 import { title } from "./language";
 
@@ -34,7 +35,7 @@ export function preferences(body: HTMLElement, render: () => void) {
   const section = document.createElement("div");
   section.className = "prefs";
   section.innerHTML =
-    '<label>Accent<select id="accent"></select></label><details><summary>Arrange tools & shortcuts</summary><p>Drag a card within a category, or move it here. Assign Alt + 1 through Alt + 9 to your most-used tools.</p><label>Tool<select id="which"></select></label><div class="line"><button id="earlier">Move up</button><button id="laterTool">Move down</button><select id="slot" aria-label="Keyboard shortcut"><option value="">No shortcut</option></select></div><button id="resetOrder">Reset order</button></details><details><summary>Sync preferences</summary><p>Save a copy to a cloud-synced folder, then load it on another device. Includes layout, language, favorites and shortcuts only. Import replaces these preferences and reloads Orbit.</p><div class="line"><button id="savePrefs">Export</button><button id="loadPrefs">Import</button></div><small role="status"></small></details>';
+    '<label>Accent<select id="accent"></select></label><details><summary>Arrange tools & shortcuts</summary><p>Drag a card within a category, or move it here. Assign Alt + 1 through Alt + 9 to your most-used tools.</p><label>Tool<select id="which"></select></label><div class="line"><button id="earlier">Move up</button><button id="laterTool">Move down</button><select id="slot" aria-label="Keyboard shortcut"><option value="">No shortcut</option></select></div><button id="resetOrder">Reset order</button></details><details><summary>Manual backup</summary><p>Save a copy to a cloud-synced folder, then load it on another device. Includes layout, language, favorites and shortcuts only. Import replaces these preferences and reloads Orbit.</p><div class="line"><button id="savePrefs">Export</button><button id="loadPrefs">Import</button></div><small role="status"></small></details>';
   body.append(section);
   const get = (s: string) => section.querySelector<HTMLSelectElement>("#" + s)!;
   const accent = get("accent"),
@@ -90,17 +91,10 @@ export function preferences(body: HTMLElement, render: () => void) {
     fill();
     render();
   };
-  const keys = [
-    "favorites",
-    "orbit.order",
-    "orbit.accent",
-    "theme",
-    "orbit.lang",
-    "orbit.compact",
-    "orbit.expand",
-    "orbit.hideRecent",
-    ...Array.from({ length: 9 }, (_, i) => "orbit.key." + (i + 1)),
-  ];
+  const cloud = document.createElement("details");
+  cloud.className = "cloud";
+  section.prepend(cloud);
+  showSync(cloud);
   get("savePrefs").onclick = () => {
     const data = Object.fromEntries(
       keys.map((k) => [k, localStorage.getItem(k)]),
@@ -125,34 +119,7 @@ export function preferences(body: HTMLElement, render: () => void) {
         if (file.size > 16000) throw Error();
         const { version, data } = JSON.parse(await file.text());
         if (version !== 4 || !data) throw Error();
-        for (const k of keys) {
-          const value = data[k];
-          if (value === null) continue;
-          if (typeof value !== "string") throw Error();
-          if (k === "favorites" || k === "orbit.order") {
-            const ids = JSON.parse(value);
-            if (
-              !Array.isArray(ids) ||
-              ids.length > 65 ||
-              new Set(ids).size !== ids.length ||
-              !ids.every((i) => Number.isInteger(i) && i >= 0 && i < 65) ||
-              (k === "orbit.order" && ids.length !== 65)
-            )
-              throw Error();
-          } else if (k.startsWith("orbit.key.")) {
-            if (!/^\d{1,2}$/.test(value) || Number(value) >= 65) throw Error();
-          } else if (
-            !(
-              {
-                "orbit.lang": ["en", "bn", "hi"],
-                "orbit.accent": accents,
-                theme: ["light", "dark"],
-              } as Record<string, string[]>
-            )[k]?.includes(value) &&
-            !["0", "1"].includes(value)
-          )
-            throw Error();
-        }
+        validate(data);
         if (!confirm("Replace your dashboard preferences and reload Orbit?"))
           return;
         for (const k of keys)
@@ -189,7 +156,7 @@ export function tour(body: HTMLElement) {
   let index = 0;
   function step() {
     body.innerHTML =
-      '<div class="tour"><small>ORBIT 4.0 · ' +
+      '<div class="tour"><small>ORBIT 4.1 · ' +
       (index + 1) +
       " / 4</small><h3>" +
       steps[index][0] +
